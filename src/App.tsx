@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 type Transaction = {
   id: number;
@@ -20,7 +20,22 @@ const money = (amount: number) =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount);
 
 function App() {
-  const [transactions, setTransactions] = useState(startingTransactions);
+  const [transactions, setTransactions] = useState<Transaction[]>(() => {
+    try {
+      const saved = localStorage.getItem("spendstory-transactions-v1");
+      return saved ? JSON.parse(saved) as Transaction[] : startingTransactions;
+    } catch {
+      return startingTransactions;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("spendstory-transactions-v1", JSON.stringify(transactions));
+    } catch {
+      // The app remains usable if browser storage is unavailable or full.
+    }
+  }, [transactions]);
   const [showForm, setShowForm] = useState(false);
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
