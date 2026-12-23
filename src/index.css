@@ -305,3 +305,14 @@ body { background: #F5F1E6; }
 .calendar-transaction small { color:#91A08E; font-size:9px; }
 .calendar-empty { margin:8px 0 0; color:#879284; font-size:10px; }
 @media(max-width:520px) { .calendar-panel { padding:18px 14px; } .calendar-heading { align-items:flex-start; flex-direction:column; } .calendar-nav { width:100%; justify-content:space-between; } .calendar-day,.calendar-blank { min-height:36px; } .calendar-weekdays,.calendar-grid { gap:3px; } .calendar-detail-heading { align-items:flex-start; flex-direction:column; } }
+
+
+/* Transaction editing controls */
+.form-edit-heading { margin: 0 0 12px; color: #315B47; font-size: 13px; font-weight: 650; }
+.transaction-trailing { display:flex; flex-direction:column; align-items:flex-end; gap:7px; }
+.transaction-actions { display:flex; gap:6px; }
+.transaction-actions button,.cancel-edit-button { border:1px solid #E2E4D9; border-radius:7px; padding:5px 9px; color:#647763; background:#FBF8EF; font:inherit; font-size:9px; cursor:pointer; }
+.transaction-actions button:hover,.cancel-edit-button:hover { border-color:#9CAF98; color:#315B47; }
+.transaction-actions button:last-child { color:#A56D4C; }
+.cancel-edit-button { margin:10px 0 0 8px; padding:9px 13px; font-size:10px; }
+@media(max-width:520px) { .transaction { gap:8px; } .transaction-info { min-width:0; } .transaction-trailing strong { font-size:11px; } .transaction-actions button { padding:4px 6px; } }
