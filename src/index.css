@@ -137,3 +137,70 @@ h2 { margin-bottom: 0; color: #2e493b; font-size: 19px; letter-spacing: -.5px; f
   .primary-button { padding: 9px 10px; }
   .footer { gap: 12px; font-size: 8px; }
 }
+
+/* SpendStory visual refresh — warm paper, evergreen, and botanical accents */
+:root { color: #203D30; background: #F5F1E6; }
+body { background: #F5F1E6; }
+.app-shell { color: #203D30; }
+.topbar { border-color: #E5E0D2; }
+.brand-name, .brand { color: #203D30; }
+.brand-tagline { color: #71806A; }
+.top-note, .welcome-copy { color: #68796A; }
+.avatar { background: #E3E9D9; color: #244A37; }
+.hero-banner { background: linear-gradient(115deg,#E3EAD9 0%,#F3EFDF 48%,#E5EBDD 100%); border-color: #D9E1D1; }
+.hero-copy .eyebrow { color: #617B63; }
+.hero-copy h1 { color: #203D30; }
+.hero-copy h1 em { color: #718C70; }
+.hero-copy .welcome-copy { color: #566D5B; }
+.hero-link, .primary-button { background: #244A37; }
+.hero-link:hover, .primary-button:hover { background: #183B2B; }
+.summary-card, .panel { background: #FBF8EF; border-color: #E6E0D2; }
+.balance-card { background: #244A37; border-color: #244A37; }
+.medium-amount, h2 { color: #294A38; }
+.card-label { color: #788574; }
+.card-foot { color: #7C897A; }
+.balance-card .card-label, .balance-card .card-foot { color: #D1DDC9; }
+.insight-panel { background: #E9EDE1; border-color: #DCE4D7; }
+.quote-card { background: #71886F; }
+.filter-chip { border-color: #E5E2D8; color: #697A6B; }
+.filter-chip.active { color: #244A37; border-color: #CAD8C6; background: #E8EEE3; }
+.transaction { border-color: #EEE9DD; }
+.transaction-info strong { color: #334D3D; }
+.transaction-info span, .demo-note { color: #7F8B7D; }
+.expense-form { background: #F4F1E7; border-color: #E4E2D7; }
+.expense-form input, .expense-form select { border-color: #DEDCCF; background: #FFFCF4; }
+.footer { color: #7B8779; }
+.shimmer-title { background: linear-gradient(100deg,#203D30 0%,#203D30 38%,#A8B991 48%,#F8F1D9 52%,#203D30 62%,#203D30 100%); background-size: 230% 100%; -webkit-background-clip: text; background-clip: text; color: transparent !important; animation: titleShimmer 7s ease-in-out infinite; }
+@keyframes titleShimmer { 0%,68% { background-position: 100% 0; } 100% { background-position: -130% 0; } }
+.story-hero { min-height: 275px; padding-top: 31px; padding-bottom: 25px; }
+.story-hero .hero-copy { max-width: 54%; }
+.story-hero .hero-copy h1 { font-size: clamp(32px,3.5vw,44px); }
+.story-hero .hero-copy .welcome-copy { max-width: 420px; line-height: 1.7; }
+.story-switch { display: flex; gap: 7px; margin-top: 18px; }
+.story-dot { border: 1px solid #C8D5C4; border-radius: 20px; padding: 6px 11px; color: #60745F; background: rgba(250,249,239,.52); font-size: 10px; transition: all .2s ease; }
+.story-dot:hover, .story-dot.active { color: #F8F5E9; border-color: #315B47; background: #315B47; }
+.story-scene { position: relative; flex: 0 0 43%; height: 220px; overflow: hidden; }
+.scene-sun { position: absolute; width: 150px; height: 150px; right: 91px; top: 14px; border-radius: 50%; background: rgba(211,222,195,.7); }
+.scene-hill { position: absolute; bottom: -70px; border-radius: 50% 50% 0 0; }
+.hill-back { width: 340px; height: 145px; right: -15px; background: rgba(180,199,165,.55); transform: rotate(-9deg); }
+.hill-front { width: 330px; height: 115px; right: 35px; bottom: -83px; background: rgba(126,157,125,.38); transform: rotate(8deg); }
+.story-illustration { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.flow-line { stroke: #66876C; stroke-width: 3; stroke-linecap: round; fill: none; stroke-dasharray: 7 8; animation: flowDash 16s linear infinite; }
+@keyframes flowDash { to { stroke-dashoffset: -150; } }
+.balance-scale { transform-origin: 178px 92px; animation: gentleBalance 5s ease-in-out infinite; }
+@keyframes gentleBalance { 0%,100% { transform: translate(178px,92px) rotate(-2deg); } 50% { transform: translate(178px,92px) rotate(2deg); } }
+.scene-caption { position: absolute; right: 6px; bottom: 5px; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; color: #355640; }
+.scene-caption span { color: #B58D57; font-size: 15px; }
+.scene-caption strong { font-family: 'Playfair Display',serif; font-size: 13px; }
+.scene-caption small { color: #657765; font-size: 9px; }
+@media (max-width:760px) {
+ .story-hero { min-height: 345px; align-items: flex-start; }
+ .story-hero .hero-copy { max-width: 100%; }
+ .story-hero .hero-copy .welcome-copy { max-width: 310px; }
+ .story-scene { position: absolute; width: 270px; height: 160px; right: -28px; bottom: -13px; opacity: .9; transform: scale(.88); transform-origin: bottom right; }
+ .story-switch { position: relative; z-index: 3; }
+}
+@media (prefers-reduced-motion: reduce) {
+ .shimmer-title, .flow-line, .balance-scale { animation: none !important; }
+ * { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
