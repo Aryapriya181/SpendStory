@@ -1,5 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 
+type SavingsGoal = {
+  id: number;
+  name: string;
+  targetAmount: number;
+  savedAmount: number;
+  deadline: string;
+};
+
 type Transaction = {
   id: number;
   title: string;
@@ -77,6 +85,16 @@ function App() {
   });
   const [compactMode, setCompactMode] = useState(() => localStorage.getItem("spendstory-compact-mode") === "true");
   const [weekStartsOn, setWeekStartsOn] = useState<"sunday" | "monday">(() => localStorage.getItem("spendstory-week-start") === "monday" ? "monday" : "sunday");
+  const [accentColor, setAccentColor] = useState(() => localStorage.getItem("spendstory-accent") || "forest");
+  const [savingsGoals, setSavingsGoals] = useState<SavingsGoal[]>(() => {
+    try { return JSON.parse(localStorage.getItem("spendstory-savings-goals-v1") || "[]") as SavingsGoal[]; } catch { return []; }
+  });
+  const [goalName, setGoalName] = useState("");
+  const [goalTarget, setGoalTarget] = useState("");
+  const [goalDeadline, setGoalDeadline] = useState("");
+  const [showGoalForm, setShowGoalForm] = useState(false);
+  const [transactionSearch, setTransactionSearch] = useState("");
+  const [transactionTypeFilter, setTransactionTypeFilter] = useState("all");
 
   useEffect(() => {
     localStorage.setItem("spendstory-compact-mode", String(compactMode));
@@ -89,6 +107,10 @@ function App() {
   useEffect(() => {
     localStorage.setItem("spendstory-week-start", weekStartsOn);
   }, [weekStartsOn]);
+  useEffect(() => { localStorage.setItem("spendstory-accent", accentColor); }, [accentColor]);
+  useEffect(() => {
+    try { localStorage.setItem("spendstory-savings-goals-v1", JSON.stringify(savingsGoals)); } catch { /* Keep goals available for this session. */ }
+  }, [savingsGoals]);
   const [importMessage, setImportMessage] = useState("");
   const [editingId, setEditingId] = useState<number | null>(null);
   const [calendarMonth, setCalendarMonth] = useState(localDateKey().slice(0, 7));
@@ -157,9 +179,13 @@ function App() {
   const todaySpent = datedTransactions.filter((item) => item.kind === "expense" && item.date === todayKey).reduce((sum, item) => sum + item.amount, 0);
   const monthSpent = datedTransactions.filter((item) => item.kind === "expense" && item.date.startsWith(monthKey)).reduce((sum, item) => sum + item.amount, 0);
 
-  const visibleTransactions = transactions.filter((item) =>
-    filter === "All" ? true : item.kind === "expense" && item.category === filter
-  );
+  const visibleTransactions = transactions.filter((item) => {
+    const matchesCategory = filter === "All" || (item.kind === "expense" && item.category === filter);
+    const matchesType = transactionTypeFilter === "all" || item.kind === transactionTypeFilter;
+    const needle = transactionSearch.trim().toLowerCase();
+    const matchesSearch = !needle || [item.title, item.category, item.date, item.kind].some((value) => value.toLowerCase().includes(needle));
+    return matchesCategory && matchesType && matchesSearch;
+  });
 
   const monthlyCategoryTotals = useMemo(() => {
     const totalsByCategory = datedTransactions
@@ -178,6 +204,12 @@ function App() {
   const selectedMonthBudget = monthlyBudgets[insightMonth] || 0;
   const budgetUsedPercent = selectedMonthBudget > 0 ? (selectedMonthSpent / selectedMonthBudget) * 100 : 0;
   const budgetRemaining = selectedMonthBudget - selectedMonthSpent;
+  const selectedMonthTransactions = datedTransactions.filter((item) => item.date.startsWith(insightMonth));
+  const reflectionIncome = selectedMonthTransactions.filter((item) => item.kind === "income").reduce((sum, item) => sum + item.amount, 0);
+  const reflectionExpense = selectedMonthTransactions.filter((item) => item.kind === "expense").reduce((sum, item) => sum + item.amount, 0);
+  const reflectionDays = new Set(selectedMonthTransactions.map((item) => item.date)).size;
+  const reflectionAverage = reflectionDays ? reflectionExpense / reflectionDays : 0;
+  const topSpendingCategory = monthlyCategoryTotals[0]?.name || "Not enough data";
 
   function exportTransactions() {
     const headers = ["Title", "Type", "Category", "Date", "Amount (INR)"];
@@ -264,6 +296,26 @@ function App() {
     }
   }
 
+  function saveSavingsGoal(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const target = Number(goalTarget);
+    if (!goalName.trim() || !Number.isFinite(target) || target <= 0) return;
+    setSavingsGoals((current) => [{ id: Date.now(), name: goalName.trim(), targetAmount: target, savedAmount: 0, deadline: goalDeadline }, ...current]);
+    setGoalName(""); setGoalTarget(""); setGoalDeadline(""); setShowGoalForm(false);
+  }
+
+  function contributeToGoal(goal: SavingsGoal) {
+    const raw = window.prompt("How much would you like to add to “" + goal.name + "”? (₹)");
+    if (raw === null) return;
+    const contribution = Number(raw);
+    if (!Number.isFinite(contribution) || contribution <= 0) { window.alert("Please enter a valid amount greater than zero."); return; }
+    setSavingsGoals((current) => current.map((item) => item.id === goal.id ? { ...item, savedAmount: item.savedAmount + contribution } : item));
+  }
+
+  function deleteSavingsGoal(id: number) {
+    if (window.confirm("Delete this savings goal?")) setSavingsGoals((current) => current.filter((goal) => goal.id !== id));
+  }
+
   function saveMonthlyBudget(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = Number(budgetDraft);
@@ -318,7 +370,7 @@ function App() {
   }
 
   return (
-    <main className={"app-shell" + (compactMode ? " compact-mode" : "") + " theme-" + themeMode}>
+    <main className={"app-shell accent-" + accentColor + (compactMode ? " compact-mode" : "") + " theme-" + themeMode}>
       <header className="topbar">
         <a className="brand" href="#" aria-label="SpendStory home">
           <img className="brand-mark" src="/spendstory-mark.svg" alt="" />
@@ -389,6 +441,32 @@ function App() {
         <article className="period-card"><span className="period-icon">◷</span><div><p>Spent this month</p><strong>{money(monthSpent)}</strong></div></article>
       </section>
 
+      <section className="savings-panel panel" aria-label="Savings goals">
+        <div className="calendar-heading">
+          <div><p className="eyebrow">SMALL STEPS, BIG POSSIBILITIES</p><h2>Savings goals</h2></div>
+          <button type="button" className="primary-button" onClick={() => setShowGoalForm((open) => !open)}>{showGoalForm ? "Close" : "+ New goal"}</button>
+        </div>
+        {showGoalForm && <form className="goal-form" onSubmit={saveSavingsGoal}>
+          <label>What are you saving for?<input value={goalName} onChange={(event) => setGoalName(event.target.value)} placeholder="e.g. A new laptop" maxLength={60} required /></label>
+          <div className="form-row">
+            <label>Target amount (₹)<input type="number" min="1" step="1" value={goalTarget} onChange={(event) => setGoalTarget(event.target.value)} placeholder="30000" required /></label>
+            <label>Target date (optional)<input type="date" min={todayKey} value={goalDeadline} onChange={(event) => setGoalDeadline(event.target.value)} /></label>
+          </div>
+          <button className="primary-button" type="submit">Create savings goal</button>
+        </form>}
+        {savingsGoals.length === 0 ? <p className="budget-empty">Your next big thing starts with a small step. Create a goal to track your progress here.</p> :
+          <div className="goal-list">{savingsGoals.map((goal) => {
+            const progress = Math.min(100, goal.savedAmount / goal.targetAmount * 100);
+            return <article className="goal-card" key={goal.id}>
+              <div className="goal-card-top"><div><strong>{goal.name}</strong><span>{goal.deadline ? "Target · " + new Date(goal.deadline + "T12:00:00").toLocaleDateString("en-IN", { day:"numeric", month:"short", year:"numeric" }) : "No target date set"}</span></div><button type="button" className="goal-delete" onClick={() => deleteSavingsGoal(goal.id)} aria-label={"Delete " + goal.name}>×</button></div>
+              <div className="goal-amounts"><strong>{money(goal.savedAmount)}</strong><span>of {money(goal.targetAmount)}</span><b>{Math.round(progress)}%</b></div>
+              <div className="goal-progress-track" role="progressbar" aria-label={goal.name + " progress"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}><div className="goal-progress-fill" style={{ width: progress + "%" }} /></div>
+              <div className="goal-card-bottom"><span>{goal.savedAmount >= goal.targetAmount ? "Goal reached — wonderful work!" : money(Math.max(0, goal.targetAmount - goal.savedAmount)) + " to go"}</span><button type="button" className="export-button" onClick={() => contributeToGoal(goal)} disabled={goal.savedAmount >= goal.targetAmount}>＋ Add savings</button></div>
+            </article>;
+          })}</div>}
+        <p className="insights-footnote">Savings contributions are tracked separately and do not change your expense totals.</p>
+      </section>
+
       <section className="calendar-panel panel" aria-label="Spending calendar">
         <div className="calendar-heading">
           <div><p className="eyebrow">YOUR MONEY, DAY BY DAY</p><h2>Spending calendar</h2></div>
@@ -440,6 +518,18 @@ function App() {
           </div>
         )}
         <p className="insights-footnote">Based on expenses recorded for the selected month.</p>
+      </section>
+
+      <section className="reflection-panel panel" aria-label="Monthly reflection">
+        <div className="budget-heading"><div><p className="eyebrow">PAUSE, NOTICE, LEARN</p><h2>Monthly reflection</h2></div><span className="budget-month">{insightMonth}</span></div>
+        <p className="reflection-intro">A simple look back at the choices you made this month — without judgement.</p>
+        <div className="reflection-grid">
+          <div><span>Income recorded</span><strong>{money(reflectionIncome)}</strong></div>
+          <div><span>Expenses recorded</span><strong>{money(reflectionExpense)}</strong></div>
+          <div><span>Average per active day</span><strong>{money(reflectionAverage)}</strong></div>
+          <div><span>Most-used category</span><strong>{topSpendingCategory}</strong></div>
+        </div>
+        <p className="insights-footnote">{reflectionDays ? "You recorded activity across " + reflectionDays + " day(s). What felt worthwhile this month? What would you like to change next month?" : "Add a few dated transactions to unlock a useful monthly reflection."}</p>
       </section>
 
       <section className="budget-panel panel" aria-label="Monthly budget tracker">
@@ -506,6 +596,10 @@ function App() {
             </form>
           )}
 
+          <div className="transaction-search-row">
+            <label className="transaction-search-label">Search activity<input type="search" value={transactionSearch} onChange={(event) => setTransactionSearch(event.target.value)} placeholder="Search title, category or date..." /></label>
+            <label className="transaction-type-label">Type<select value={transactionTypeFilter} onChange={(event) => setTransactionTypeFilter(event.target.value)}><option value="all">All types</option><option value="expense">Expenses</option><option value="income">Income</option></select></label>
+          </div>
           <div className="filter-row" aria-label="Filter transactions">
             {["All", "Food", "Travel", "Study", "Shopping"].map((item) => (
               <button key={item} className={filter === item ? "filter-chip active" : "filter-chip"} onClick={() => setFilter(item)}>{item}</button>
@@ -552,6 +646,7 @@ function App() {
           <section className="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title">
             <div className="settings-dialog-heading"><div><p className="eyebrow">MAKE IT YOURS</p><h2 id="settings-title">Settings</h2></div><button type="button" className="settings-close" aria-label="Close settings" onClick={() => setSettingsOpen(false)}>×</button></div>
             <div className="setting-row"><div><strong>Appearance</strong><p>Choose the look that feels comfortable. System follows your device setting.</p></div><select value={themeMode} onChange={(event) => setThemeMode(event.target.value as "light" | "dark" | "system")}><option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option></select></div>
+            <div className="setting-row"><div><strong>Accent colour</strong><p>Choose a calm highlight colour for your dashboard.</p></div><select value={accentColor} onChange={(event) => setAccentColor(event.target.value)}><option value="forest">Forest</option><option value="sage">Sage</option><option value="ocean">Ocean</option><option value="plum">Plum</option><option value="terracotta">Terracotta</option></select></div>
             <div className="setting-row"><div><strong>Compact dashboard</strong><p>Use a little less space between sections.</p></div><label className="setting-toggle"><input type="checkbox" checked={compactMode} onChange={(event) => setCompactMode(event.target.checked)} /><span /></label></div>
             <div className="setting-row"><div><strong>Calendar week starts</strong><p>Choose the first day shown in your calendar.</p></div><select value={weekStartsOn} onChange={(event) => setWeekStartsOn(event.target.value as "sunday" | "monday")}><option value="sunday">Sunday</option><option value="monday">Monday</option></select></div>
             <div className="settings-note"><strong>Your data stays on this browser.</strong><p>SpendStory currently saves transactions and preferences in this browser only. Use Export CSV to keep a backup before clearing browser data. There is no account sync yet.</p></div>
