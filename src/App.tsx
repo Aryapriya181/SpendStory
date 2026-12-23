@@ -37,6 +37,7 @@ function App() {
     }
   }, [transactions]);
   const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
   const [calendarMonth, setCalendarMonth] = useState(new Date().toISOString().slice(0, 7));
   const [selectedCalendarDate, setSelectedCalendarDate] = useState(new Date().toISOString().slice(0, 10));
   const [title, setTitle] = useState("");
@@ -80,6 +81,7 @@ function App() {
 
   const todayKey = new Date().toISOString().slice(0, 10);
   const monthKey = todayKey.slice(0, 7);
+  const datedTransactions = transactions.filter((item) => /^\d{4}-\d{2}-\d{2}$/.test(item.date));
   const calendarFirstDay = new Date(calendarMonth + "-01T12:00:00");
   const calendarDayCount = new Date(calendarFirstDay.getFullYear(), calendarFirstDay.getMonth() + 1, 0).getDate();
   const calendarCells: (string | null)[] = [
@@ -96,7 +98,7 @@ function App() {
     setCalendarMonth(nextMonth);
     setSelectedCalendarDate(nextMonth + "-01");
   }
-  const datedTransactions = transactions.filter((item) => /^\\d{4}-\\d{2}-\\d{2}$/.test(item.date));
+
   const todaySpent = datedTransactions.filter((item) => item.kind === "expense" && item.date === todayKey).reduce((sum, item) => sum + item.amount, 0);
   const monthSpent = datedTransactions.filter((item) => item.kind === "expense" && item.date.startsWith(monthKey)).reduce((sum, item) => sum + item.amount, 0);
 
@@ -133,16 +135,46 @@ function App() {
     event.preventDefault();
     const numericAmount = Number(amount);
     if (!title.trim() || !Number.isFinite(numericAmount) || numericAmount <= 0) return;
-    setTransactions((current) => [
-      { id: Date.now(), title: title.trim(), category, date: entryDate, amount: numericAmount, kind: transactionKind },
-      ...current
-    ]);
+    if (editingId !== null) {
+      setTransactions((current) => current.map((item) =>
+        item.id === editingId
+          ? { ...item, title: title.trim(), category, date: entryDate, amount: numericAmount, kind: transactionKind }
+          : item
+      ));
+    } else {
+      setTransactions((current) => [
+        { id: Date.now(), title: title.trim(), category, date: entryDate, amount: numericAmount, kind: transactionKind },
+        ...current
+      ]);
+    }
     setTitle("");
     setAmount("");
     setEntryDate(new Date().toISOString().slice(0, 10));
     setCategory("Food");
     setTransactionKind("expense");
+    setEditingId(null);
     setShowForm(false);
+  }
+
+  function editTransaction(item: Transaction) {
+    setEditingId(item.id);
+    setTitle(item.title);
+    setAmount(String(item.amount));
+    setEntryDate(/^\d{4}-\d{2}-\d{2}$/.test(item.date) ? item.date : new Date().toISOString().slice(0, 10));
+    setCategory(item.category);
+    setTransactionKind(item.kind);
+    setShowForm(true);
+  }
+
+  function deleteTransaction(id: number) {
+    if (!window.confirm("Delete this transaction? This cannot be undone.")) return;
+    setTransactions((current) => current.filter((item) => item.id !== id));
+    if (editingId === id) {
+      setEditingId(null);
+      setShowForm(false);
+      setTitle("");
+      setAmount("");
+    }
   }
 
   return (
@@ -312,7 +344,7 @@ function App() {
           </div>
 
           {showForm && (
-            <form id="expense-entry-form" className="expense-form" onSubmit={addTransaction}>
+            <form id="expense-entry-form" className="expense-form" onSubmit={addTransaction}>\n              <div className="form-edit-heading">{editingId !== null ? "Edit transaction" : "New transaction"}</div>
               <div className="entry-kind-switch" aria-label="Choose entry type">
                 <button type="button" className={transactionKind === "expense" ? "entry-kind active expense-kind" : "entry-kind"} onClick={() => { setTransactionKind("expense"); setCategory("Food"); }}>Expense</button>
                 <button type="button" className={transactionKind === "income" ? "entry-kind active income-kind" : "entry-kind"} onClick={() => { setTransactionKind("income"); setCategory("Income"); }}>Income</button>
@@ -323,7 +355,7 @@ function App() {
                 <label>Date<input type="date" value={entryDate} onChange={(event) => setEntryDate(event.target.value)} required /></label>
                 <label>Category<select value={category} onChange={(event) => setCategory(event.target.value)}>{transactionKind === "income" ? <><option>Income</option><option>Allowance</option><option>Gift</option><option>Other</option></> : <><option>Food</option><option>Travel</option><option>Study</option><option>Shopping</option><option>Bills</option><option>Other</option></>}</select></label>
               </div>
-              <button className="primary-button form-submit" type="submit">Save {transactionKind} <span>→</span></button>
+              <button className="primary-button form-submit" type="submit">{editingId !== null ? "Save changes" : `Save ${transactionKind}`} <span>→</span></button>\n              {editingId !== null && <button className="cancel-edit-button" type="button" onClick={() => { setEditingId(null); setShowForm(false); setTitle(""); setAmount(""); }}>Cancel editing</button>}
             </form>
           )}
 
@@ -339,7 +371,13 @@ function App() {
                 <div className="transaction" key={item.id}>
                   <div className={"transaction-icon " + item.category.toLowerCase()}>{item.kind === "income" ? "↙" : item.category === "Food" ? "✳" : item.category === "Travel" ? "⌁" : "▤"}</div>
                   <div className="transaction-info"><strong>{item.title}</strong><span>{item.category} · {item.date}</span></div>
-                  <strong className={item.kind === "income" ? "amount-positive" : "amount-negative"}>{item.kind === "income" ? "+" : "−"}{money(item.amount)}</strong>
+                  <div className="transaction-trailing">
+                    <strong className={item.kind === "income" ? "amount-positive" : "amount-negative"}>{item.kind === "income" ? "+" : "−"}{money(item.amount)}</strong>
+                    <div className="transaction-actions">
+                      <button type="button" onClick={() => editTransaction(item)} aria-label={`Edit ${item.title}`}>Edit</button>
+                      <button type="button" onClick={() => deleteTransaction(item.id)} aria-label={`Delete ${item.title}`}>Delete</button>
+                    </div>
+                  </div>
                 </div>
               ))}
           </div>
