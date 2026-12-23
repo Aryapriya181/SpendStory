@@ -93,6 +93,7 @@ function App() {
   const [goalTarget, setGoalTarget] = useState("");
   const [goalDeadline, setGoalDeadline] = useState("");
   const [showGoalForm, setShowGoalForm] = useState(false);
+  const [editingGoalId, setEditingGoalId] = useState<number | null>(null);
   const [transactionSearch, setTransactionSearch] = useState("");
   const [transactionTypeFilter, setTransactionTypeFilter] = useState("all");
 
@@ -300,8 +301,12 @@ function App() {
     event.preventDefault();
     const target = Number(goalTarget);
     if (!goalName.trim() || !Number.isFinite(target) || target <= 0) return;
-    setSavingsGoals((current) => [{ id: Date.now(), name: goalName.trim(), targetAmount: target, savedAmount: 0, deadline: goalDeadline }, ...current]);
-    setGoalName(""); setGoalTarget(""); setGoalDeadline(""); setShowGoalForm(false);
+    if (editingGoalId !== null) {
+      setSavingsGoals((current) => current.map((goal) => goal.id === editingGoalId ? { ...goal, name: goalName.trim(), targetAmount: target, deadline: goalDeadline } : goal));
+    } else {
+      setSavingsGoals((current) => [{ id: Date.now(), name: goalName.trim(), targetAmount: target, savedAmount: 0, deadline: goalDeadline }, ...current]);
+    }
+    setGoalName(""); setGoalTarget(""); setGoalDeadline(""); setEditingGoalId(null); setShowGoalForm(false);
   }
 
   function contributeToGoal(goal: SavingsGoal) {
@@ -310,6 +315,14 @@ function App() {
     const contribution = Number(raw);
     if (!Number.isFinite(contribution) || contribution <= 0) { window.alert("Please enter a valid amount greater than zero."); return; }
     setSavingsGoals((current) => current.map((item) => item.id === goal.id ? { ...item, savedAmount: item.savedAmount + contribution } : item));
+  }
+
+  function editSavingsGoal(goal: SavingsGoal) {
+    setEditingGoalId(goal.id);
+    setGoalName(goal.name);
+    setGoalTarget(String(goal.targetAmount));
+    setGoalDeadline(goal.deadline);
+    setShowGoalForm(true);
   }
 
   function deleteSavingsGoal(id: number) {
@@ -447,18 +460,20 @@ function App() {
           <button type="button" className="primary-button" onClick={() => setShowGoalForm((open) => !open)}>{showGoalForm ? "Close" : "+ New goal"}</button>
         </div>
         {showGoalForm && <form className="goal-form" onSubmit={saveSavingsGoal}>
+          <strong className="form-edit-heading">{editingGoalId !== null ? "Edit savings goal" : "Create a savings goal"}</strong>
           <label>What are you saving for?<input value={goalName} onChange={(event) => setGoalName(event.target.value)} placeholder="e.g. A new laptop" maxLength={60} required /></label>
           <div className="form-row">
             <label>Target amount (₹)<input type="number" min="1" step="1" value={goalTarget} onChange={(event) => setGoalTarget(event.target.value)} placeholder="30000" required /></label>
             <label>Target date (optional)<input type="date" min={todayKey} value={goalDeadline} onChange={(event) => setGoalDeadline(event.target.value)} /></label>
           </div>
-          <button className="primary-button" type="submit">Create savings goal</button>
+          <button className="primary-button" type="submit">{editingGoalId !== null ? "Save goal changes" : "Create savings goal"}</button>
+          {editingGoalId !== null && <button type="button" className="cancel-edit-button" onClick={() => { setEditingGoalId(null); setShowGoalForm(false); setGoalName(""); setGoalTarget(""); setGoalDeadline(""); }}>Cancel editing</button>}
         </form>}
         {savingsGoals.length === 0 ? <p className="budget-empty">Your next big thing starts with a small step. Create a goal to track your progress here.</p> :
           <div className="goal-list">{savingsGoals.map((goal) => {
             const progress = Math.min(100, goal.savedAmount / goal.targetAmount * 100);
             return <article className="goal-card" key={goal.id}>
-              <div className="goal-card-top"><div><strong>{goal.name}</strong><span>{goal.deadline ? "Target · " + new Date(goal.deadline + "T12:00:00").toLocaleDateString("en-IN", { day:"numeric", month:"short", year:"numeric" }) : "No target date set"}</span></div><button type="button" className="goal-delete" onClick={() => deleteSavingsGoal(goal.id)} aria-label={"Delete " + goal.name}>×</button></div>
+              <div className="goal-card-top"><div><strong>{goal.name}</strong><span>{goal.deadline ? "Target · " + new Date(goal.deadline + "T12:00:00").toLocaleDateString("en-IN", { day:"numeric", month:"short", year:"numeric" }) : "No target date set"}</span></div><div className="goal-actions"><button type="button" className="goal-edit" onClick={() => editSavingsGoal(goal)} aria-label={"Edit " + goal.name}>Edit</button><button type="button" className="goal-delete" onClick={() => deleteSavingsGoal(goal.id)} aria-label={"Delete " + goal.name}>×</button></div></div>
               <div className="goal-amounts"><strong>{money(goal.savedAmount)}</strong><span>of {money(goal.targetAmount)}</span><b>{Math.round(progress)}%</b></div>
               <div className="goal-progress-track" role="progressbar" aria-label={goal.name + " progress"} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}><div className="goal-progress-fill" style={{ width: progress + "%" }} /></div>
               <div className="goal-card-bottom"><span>{goal.savedAmount >= goal.targetAmount ? "Goal reached — wonderful work!" : money(Math.max(0, goal.targetAmount - goal.savedAmount)) + " to go"}</span><button type="button" className="export-button" onClick={() => contributeToGoal(goal)} disabled={goal.savedAmount >= goal.targetAmount}>＋ Add savings</button></div>
@@ -601,7 +616,7 @@ function App() {
             <label className="transaction-type-label">Type<select value={transactionTypeFilter} onChange={(event) => setTransactionTypeFilter(event.target.value)}><option value="all">All types</option><option value="expense">Expenses</option><option value="income">Income</option></select></label>
           </div>
           <div className="filter-row" aria-label="Filter transactions">
-            {["All", "Food", "Travel", "Study", "Shopping"].map((item) => (
+            {["All", "Food", "Travel", "Study", "Shopping", "Bills", "Other"].map((item) => (
               <button key={item} className={filter === item ? "filter-chip active" : "filter-chip"} onClick={() => setFilter(item)}>{item}</button>
             ))}
           </div>
