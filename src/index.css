@@ -16,9 +16,11 @@ button, input, select { font: inherit; }
 button { cursor: pointer; }
 .app-shell { width: min(1120px, calc(100% - 64px)); margin: 0 auto; }
 .topbar { height: 82px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e7e7dd; }
-.brand { display: inline-flex; align-items: center; gap: 10px; color: #234b3b; text-decoration: none; font-size: 20px; font-weight: 700; letter-spacing: -1px; }
-.brand-mark { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 11px 11px 11px 3px; color: #f8f7f0; background: #315c48; font-family: 'Playfair Display', serif; font-size: 22px; font-style: italic; }
-.brand-light { color: #789080; font-weight: 400; }
+.brand { display: inline-flex; align-items: center; gap: 11px; color: #234b3b; text-decoration: none; }
+.brand-mark { display: block; width: 43px; height: 43px; object-fit: contain; }
+.brand-lockup { display: flex; flex-direction: column; gap: 2px; }
+.brand-name { color: #234b3b; font-size: 19px; font-weight: 700; letter-spacing: -.8px; }
+.brand-tagline { color: #879487; font-family: 'Playfair Display', serif; font-size: 10px; font-style: italic; letter-spacing: .1px; }
 .top-note { color: #7d897f; font-size: 12px; }
 .status-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #8aab83; margin-right: 7px; }
 .avatar { border: 0; background: #e6ebe1; color: #315c48; border-radius: 50%; width: 34px; height: 34px; font-weight: 700; }
