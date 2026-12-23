@@ -128,7 +128,7 @@ function App() {
     const headers = ["Title", "Type", "Category", "Date", "Amount (INR)"];
     const safeCell = (value: string | number) => {
       const text = String(value);
-      const protectedText = /^[=+@\\-\\t\\r]/.test(text) ? "'" + text : text;
+      const protectedText = /^[=+@\-\t\r]/.test(text) ? "'" + text : text;
       return '"' + protectedText.replace(/"/g, '""') + '"';
     };
     const rows = transactions.map((item) => [
@@ -138,8 +138,8 @@ function App() {
       item.date,
       item.amount
     ]);
-    const csv = [headers, ...rows].map((row) => row.map(safeCell).join(",")).join("\\r\\n");
-    const blob = new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
+    const csv = [headers, ...rows].map((row) => row.map(safeCell).join(",")).join("\r\n");
+    const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
