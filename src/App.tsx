@@ -344,7 +344,8 @@ function App() {
           </div>
 
           {showForm && (
-            <form id="expense-entry-form" className="expense-form" onSubmit={addTransaction}>\n              <div className="form-edit-heading">{editingId !== null ? "Edit transaction" : "New transaction"}</div>
+            <form id="expense-entry-form" className="expense-form" onSubmit={addTransaction}>
+              <div className="form-edit-heading">{editingId !== null ? "Edit transaction" : "New transaction"}</div>
               <div className="entry-kind-switch" aria-label="Choose entry type">
                 <button type="button" className={transactionKind === "expense" ? "entry-kind active expense-kind" : "entry-kind"} onClick={() => { setTransactionKind("expense"); setCategory("Food"); }}>Expense</button>
                 <button type="button" className={transactionKind === "income" ? "entry-kind active income-kind" : "entry-kind"} onClick={() => { setTransactionKind("income"); setCategory("Income"); }}>Income</button>
@@ -355,7 +356,8 @@ function App() {
                 <label>Date<input type="date" value={entryDate} onChange={(event) => setEntryDate(event.target.value)} required /></label>
                 <label>Category<select value={category} onChange={(event) => setCategory(event.target.value)}>{transactionKind === "income" ? <><option>Income</option><option>Allowance</option><option>Gift</option><option>Other</option></> : <><option>Food</option><option>Travel</option><option>Study</option><option>Shopping</option><option>Bills</option><option>Other</option></>}</select></label>
               </div>
-              <button className="primary-button form-submit" type="submit">{editingId !== null ? "Save changes" : `Save ${transactionKind}`} <span>→</span></button>\n              {editingId !== null && <button className="cancel-edit-button" type="button" onClick={() => { setEditingId(null); setShowForm(false); setTitle(""); setAmount(""); }}>Cancel editing</button>}
+              <button className="primary-button form-submit" type="submit">{editingId !== null ? "Save changes" : `Save ${transactionKind}`} <span>→</span></button>
+              {editingId !== null && <button className="cancel-edit-button" type="button" onClick={() => { setEditingId(null); setShowForm(false); setTitle(""); setAmount(""); }}>Cancel editing</button>}
             </form>
           )}
 
