@@ -41,7 +41,8 @@ function parseCsv(text: string): string[][] {
   if (row.some((value) => value.length > 0)) rows.push(row);
   return rows;
 }
-\nconst money = (amount: number) =>
+
+const money = (amount: number) =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount);
 
 function App() {
@@ -61,7 +62,8 @@ function App() {
       // The app remains usable if browser storage is unavailable or full.
     }
   }, [transactions]);
-  const [showForm, setShowForm] = useState(false);\n  const [importMessage, setImportMessage] = useState("");
+  const [showForm, setShowForm] = useState(false);
+  const [importMessage, setImportMessage] = useState("");
   const [editingId, setEditingId] = useState<number | null>(null);
   const [calendarMonth, setCalendarMonth] = useState(new Date().toISOString().slice(0, 7));
   const [selectedCalendarDate, setSelectedCalendarDate] = useState(new Date().toISOString().slice(0, 10));
@@ -233,7 +235,8 @@ function App() {
       setImportMessage("We couldn't read that file. Please try a valid SpendStory CSV export.");
     }
   }
-\n  function saveMonthlyBudget(event: React.FormEvent<HTMLFormElement>) {
+
+  function saveMonthlyBudget(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = Number(budgetDraft);
     if (!Number.isFinite(value) || value <= 0) return;
