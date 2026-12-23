@@ -70,6 +70,17 @@ function App() {
     }
   }, [transactions]);
   const [showForm, setShowForm] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [compactMode, setCompactMode] = useState(() => localStorage.getItem("spendstory-compact-mode") === "true");
+  const [weekStartsOn, setWeekStartsOn] = useState<"sunday" | "monday">(() => localStorage.getItem("spendstory-week-start") === "monday" ? "monday" : "sunday");
+
+  useEffect(() => {
+    localStorage.setItem("spendstory-compact-mode", String(compactMode));
+  }, [compactMode]);
+
+  useEffect(() => {
+    localStorage.setItem("spendstory-week-start", weekStartsOn);
+  }, [weekStartsOn]);
   const [importMessage, setImportMessage] = useState("");
   const [editingId, setEditingId] = useState<number | null>(null);
   const [calendarMonth, setCalendarMonth] = useState(localDateKey().slice(0, 7));
@@ -118,8 +129,10 @@ function App() {
   const datedTransactions = transactions.filter((item) => /^\d{4}-\d{2}-\d{2}$/.test(item.date));
   const calendarFirstDay = new Date(calendarMonth + "-01T12:00:00");
   const calendarDayCount = new Date(calendarFirstDay.getFullYear(), calendarFirstDay.getMonth() + 1, 0).getDate();
+  const calendarOffset = weekStartsOn === "monday" ? (calendarFirstDay.getDay() + 6) % 7 : calendarFirstDay.getDay();
+  const weekdayLabels = weekStartsOn === "monday" ? ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"] : ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   const calendarCells: (string | null)[] = [
-    ...Array.from({ length: calendarFirstDay.getDay() }, () => null),
+    ...Array.from({ length: calendarOffset }, () => null),
     ...Array.from({ length: calendarDayCount }, (_, index) => calendarMonth + "-" + String(index + 1).padStart(2, "0"))
   ];
   const selectedDayTransactions = datedTransactions.filter((item) => item.date === selectedCalendarDate);
@@ -297,14 +310,14 @@ function App() {
   }
 
   return (
-    <main className="app-shell">
+    <main className={"app-shell" + (compactMode ? " compact-mode" : "")}>
       <header className="topbar">
         <a className="brand" href="#" aria-label="SpendStory home">
           <img className="brand-mark" src="/spendstory-mark.svg" alt="" />
           <span className="brand-lockup"><span className="brand-name">SpendStory</span><span className="brand-tagline">Every expense has a story.</span></span>
         </a>
         <span className="top-note"><span className="status-dot" /> Your money, in perspective</span>
-        <button className="avatar" aria-label="Profile">A</button>
+        <button className="avatar" aria-label="Open settings" title="Settings" onClick={() => setSettingsOpen(true)}>⚙</button>
       </header>
 
       <section className="hero-banner story-hero">
@@ -377,7 +390,7 @@ function App() {
             <button type="button" aria-label="Next month" onClick={() => changeCalendarMonth(1)}>›</button>
           </div>
         </div>
-        <div className="calendar-weekdays">{["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map((day) => <span key={day}>{day}</span>)}</div>
+        <div className="calendar-weekdays">{weekdayLabels.map((day) => <span key={day}>{day}</span>)}</div>
         <div className="calendar-grid">
           {calendarCells.map((day, index) => day ? (
             <button type="button" key={day} className={"calendar-day" + (selectedCalendarDate === day ? " selected" : "") + (day === todayKey ? " today" : "")} onClick={() => setSelectedCalendarDate(day)}>
@@ -525,6 +538,18 @@ function App() {
           </article>
         </aside>
       </section>
+
+      {settingsOpen && (
+        <div className="settings-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSettingsOpen(false); }}>
+          <section className="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+            <div className="settings-dialog-heading"><div><p className="eyebrow">MAKE IT YOURS</p><h2 id="settings-title">Settings</h2></div><button type="button" className="settings-close" aria-label="Close settings" onClick={() => setSettingsOpen(false)}>×</button></div>
+            <div className="setting-row"><div><strong>Compact dashboard</strong><p>Use a little less space between sections.</p></div><label className="setting-toggle"><input type="checkbox" checked={compactMode} onChange={(event) => setCompactMode(event.target.checked)} /><span /></label></div>
+            <div className="setting-row"><div><strong>Calendar week starts</strong><p>Choose the first day shown in your calendar.</p></div><select value={weekStartsOn} onChange={(event) => setWeekStartsOn(event.target.value as "sunday" | "monday")}><option value="sunday">Sunday</option><option value="monday">Monday</option></select></div>
+            <div className="settings-note"><strong>Your data stays on this browser.</strong><p>SpendStory currently saves transactions and preferences in this browser only. Use Export CSV to keep a backup before clearing browser data. There is no account sync yet.</p></div>
+            <button type="button" className="primary-button settings-done" onClick={() => setSettingsOpen(false)}>Done</button>
+          </section>
+        </div>
+      )}
 
       <footer className="footer"><span>© 2026 SpendStory</span><span>Every expense has a story. <b>✳</b></span></footer>
     </main>
