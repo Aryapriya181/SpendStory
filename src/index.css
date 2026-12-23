@@ -239,3 +239,30 @@ body { background: #F5F1E6; }
 .insights-empty { margin: 12px 0; color: #849084; font-size: 11px; line-height: 1.6; }
 .insights-footnote { margin: 15px 0 0; color: #A0A99D; font-size: 9px; }
 @media (max-width:520px) { .insights-heading { align-items: flex-start; flex-direction: column; } .month-picker { width: 100%; justify-content: space-between; } }
+
+
+/* Monthly budget tracker */
+.budget-panel { margin: 0 0 17px; padding: 22px 24px 19px; }
+.budget-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.budget-heading h2 { margin: 0; }
+.budget-month { color: #71836F; background: #EEF1E8; border-radius: 20px; padding: 7px 11px; font-size: 10px; }
+.budget-form { margin-top: 17px; }
+.budget-form label { display: block; margin-bottom: 7px; color: #788574; font-size: 10px; }
+.budget-input-row { display: flex; gap: 9px; }
+.budget-input-row input { flex: 1; min-width: 0; border: 1px solid #E2E4D9; border-radius: 8px; padding: 10px 12px; color: #365441; background: #FFFCF4; font: inherit; font-size: 12px; }
+.budget-stats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin: 19px 0 13px; }
+.budget-stats div { display: flex; flex-direction: column; gap: 5px; }
+.budget-stats span { color: #879284; font-size: 10px; }
+.budget-stats strong { color: #294A38; font-size: 15px; font-weight: 600; }
+.budget-stats .budget-positive { color: #5C805E; }
+.budget-stats .budget-warning { color: #A56D4C; }
+.budget-progress-track { height: 10px; overflow: hidden; border-radius: 20px; background: #EEF0E8; }
+.budget-progress-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg,#789675,#B6C6A5); transition: width .4s ease; }
+.budget-progress-fill.nearing { background: linear-gradient(90deg,#B99B70,#D8C6A2); }
+.budget-progress-fill.over { background: #B97862; }
+.budget-message { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 10px 0 0; color: #71836F; font-size: 10px; line-height: 1.5; }
+.budget-message span { flex: 0 0 auto; color: #45664A; font-weight: 700; }
+.budget-message.nearing, .budget-message.warning { color: #A56D4C; }
+.budget-message.nearing span, .budget-message.warning span { color: #A56D4C; }
+.budget-empty { margin: 16px 0 0; color: #849084; font-size: 11px; line-height: 1.6; }
+@media (max-width:520px) { .budget-stats { gap: 7px; } .budget-stats strong { font-size: 12px; } .budget-message { align-items: flex-start; flex-direction: column; } .budget-input-row { flex-wrap: wrap; } }
