@@ -185,7 +185,7 @@ function App() {
       return;
     }
     try {
-      const text = (await file.text()).replace(/^\\uFEFF/, "");
+      const text = (await file.text()).replace(/^\uFEFF/, "");
       const rows = parseCsv(text);
       const expected = ["title", "type", "category", "date", "amount (inr)"];
       const headers = rows[0]?.map((value) => value.trim().toLowerCase());
