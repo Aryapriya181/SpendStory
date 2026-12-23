@@ -124,6 +124,32 @@ function App() {
   const budgetUsedPercent = selectedMonthBudget > 0 ? (selectedMonthSpent / selectedMonthBudget) * 100 : 0;
   const budgetRemaining = selectedMonthBudget - selectedMonthSpent;
 
+  function exportTransactions() {
+    const headers = ["Title", "Type", "Category", "Date", "Amount (INR)"];
+    const safeCell = (value: string | number) => {
+      const text = String(value);
+      const protectedText = /^[=+@\\-\\t\\r]/.test(text) ? "'" + text : text;
+      return '"' + protectedText.replace(/"/g, '""') + '"';
+    };
+    const rows = transactions.map((item) => [
+      item.title,
+      item.kind,
+      item.category,
+      item.date,
+      item.amount
+    ]);
+    const csv = [headers, ...rows].map((row) => row.map(safeCell).join(",")).join("\\r\\n");
+    const blob = new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "spendstory-transactions-" + new Date().toISOString().slice(0, 10) + ".csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
   function saveMonthlyBudget(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = Number(budgetDraft);
@@ -338,9 +364,12 @@ function App() {
         <article className="panel transactions-panel">
           <div className="panel-heading">
             <div><p className="eyebrow">THE LITTLE DETAILS</p><h2>Recent activity</h2></div>
-            <button className="primary-button" onClick={() => setShowForm((open) => !open)}>
-              <span>{showForm ? "×" : "+"}</span> {showForm ? "Close" : "Add expense"}
-            </button>
+            <div className="activity-header-actions">
+              <button className="export-button" type="button" onClick={exportTransactions} disabled={transactions.length === 0}>↓ Export CSV</button>
+              <button className="primary-button" onClick={() => setShowForm((open) => !open)}>
+                <span>{showForm ? "×" : "+"}</span> {showForm ? "Close" : "Add expense"}
+              </button>
+            </div>
           </div>
 
           {showForm && (
