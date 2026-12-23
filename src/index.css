@@ -204,3 +204,19 @@ body { background: #F5F1E6; }
  .shimmer-title, .flow-line, .balance-scale { animation: none !important; }
  * { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+/* Brand polish and daily/monthly spending cards */
+.brand-name { display: inline-block; background: linear-gradient(110deg,#203D30 0%,#203D30 38%,#A8B991 49%,#F8F1D9 53%,#203D30 64%,#203D30 100%); background-size: 230% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: brandGleam 8s ease-in-out infinite; }
+@keyframes brandGleam { 0%,72% { background-position: 100% 0; } 100% { background-position: -130% 0; } }
+.brand-mark { transition: transform .35s ease, filter .35s ease; }
+.brand:hover .brand-mark { transform: rotate(-5deg) scale(1.06); filter: drop-shadow(0 4px 6px rgba(36,74,55,.18)); }
+.hero-link { transition: transform .2s ease, box-shadow .2s ease, background .2s ease; }
+.hero-link:hover { transform: translateY(-2px); box-shadow: 0 7px 18px rgba(36,74,55,.18); }
+.period-overview { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 0 17px; }
+.period-card { display: flex; align-items: center; gap: 13px; padding: 15px 19px; border: 1px solid #E6E0D2; border-radius: 12px; background: #FBF8EF; }
+.period-icon { display: grid; place-items: center; width: 36px; height: 36px; flex: 0 0 36px; border-radius: 11px; color: #315B47; background: #E8EEE3; font-size: 17px; }
+.period-card p { margin: 0 0 4px; color: #788574; font-size: 10px; }
+.period-card strong { color: #294A38; font-size: 18px; font-weight: 600; }
+.expense-form { scroll-margin-top: 25px; }
+@media (max-width:520px) { .period-overview { grid-template-columns: 1fr; gap: 9px; } }
+@media (prefers-reduced-motion: reduce) { .brand-name { animation: none !important; } .brand:hover .brand-mark, .hero-link:hover { transform: none; } }
