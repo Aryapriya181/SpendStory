@@ -562,3 +562,25 @@ input, select, button { font-family: inherit; }
 .goal-edit:hover,.goal-delete:hover { border-color:#A9B99E; }
 .app-shell.theme-dark .goal-edit,.app-shell.theme-dark .goal-delete { color:#D0DDCA; background:#263A2F; border-color:#455B49; }
 @media(prefers-color-scheme:dark) { .app-shell.theme-system .goal-edit,.app-shell.theme-system .goal-delete { color:#D0DDCA; background:#263A2F; border-color:#455B49; } }
+
+
+/* Final layout guard: keep long labels and values inside their cards */
+.app-shell { max-width:100%; overflow-x:clip; }
+.app-shell * { min-width:0; }
+.panel,.summary-card,.period-card,.goal-card,.reflection-grid>div,.settings-dialog,.expense-form,.quote-card,.insight-panel { min-width:0; max-width:100%; }
+.goal-card-top>div:first-child,.goal-card-bottom,.transaction-info,.calendar-transaction>span,.calendar-detail-heading>div,.setting-row>div { min-width:0; }
+.goal-card-top strong,.goal-card-top span,.goal-card-bottom span,.reflection-grid span,.reflection-grid strong,.setting-row p,.settings-note p,.calendar-empty,.empty-state,.insights-empty,.budget-empty,.reflection-intro { overflow-wrap:anywhere; }
+.goal-card-top strong,.goal-card-top span { max-width:100%; }
+.reflection-grid strong,.goal-amounts strong,.goal-amounts span,.budget-stats strong,.period-card strong,.insights-total strong { overflow-wrap:anywhere; }
+.activity-header-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:8px; min-width:0; }
+.panel-heading,.calendar-heading,.insights-heading,.budget-heading { min-width:0; flex-wrap:wrap; }
+.calendar-detail-heading { min-width:0; flex-wrap:wrap; gap:12px; }
+@media(max-width:520px) {
+  .app-shell { width:calc(100% - 28px); }
+  .transactions-panel,.insights-panel,.budget-panel,.calendar-panel,.savings-panel,.reflection-panel { padding-left:14px; padding-right:14px; }
+  .activity-header-actions { justify-content:flex-start; }
+  .goal-card-top,.goal-amounts { flex-wrap:wrap; }
+  .calendar-day-totals { flex-wrap:wrap; }
+  .reflection-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .footer { flex-wrap:wrap; }
+}
