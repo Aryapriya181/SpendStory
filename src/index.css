@@ -32,6 +32,29 @@ h1 em { color: #8b9e83; font-family: 'Playfair Display', serif; font-weight: 500
 .welcome-copy { margin-bottom: 0; color: #879087; font-size: 13px; }
 .month-pill { border: 1px solid #e4e6dc; border-radius: 30px; padding: 11px 15px; color: #647467; font-size: 11px; background: #faf9f5; }
 .month-pill span { margin-right: 6px; }
+.hero-banner { position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 225px; overflow: hidden; margin: 27px 0 17px; padding: 34px 42px; border: 1px solid #e1e6d7; border-radius: 18px; background: linear-gradient(112deg, #e7ebdc 0%, #eff0e2 52%, #e1e8d8 100%); }
+.hero-banner::before, .hero-banner::after { content: ""; position: absolute; border: 1px solid rgba(126,151,119,.18); border-radius: 50%; }
+.hero-banner::before { width: 310px; height: 310px; right: 70px; top: -205px; }
+.hero-banner::after { width: 240px; height: 240px; right: 108px; bottom: -200px; }
+.hero-copy { position: relative; z-index: 2; }
+.hero-copy .eyebrow { color: #7d927c; margin-bottom: 13px; }
+.hero-copy h1 { margin: 0 0 10px; font-family: 'Playfair Display', serif; font-size: clamp(31px, 3.6vw, 43px); letter-spacing: -1.3px; }
+.hero-copy h1 em { color: #789176; }
+.hero-copy .welcome-copy { color: #5e705f; font-size: 13px; }
+.hero-link { margin-top: 19px; border: 0; border-radius: 24px; padding: 11px 17px; color: #f7f6ed; background: #315b47; font-size: 11px; font-weight: 600; }
+.hero-link span { margin-left: 12px; }
+.hero-art { position: relative; z-index: 1; width: 310px; height: 180px; flex: 0 0 310px; }
+.hero-sun { position: absolute; width: 118px; height: 118px; right: 95px; top: 23px; border-radius: 50%; background: #d5dfc5; }
+.hero-orbit { position: absolute; border: 1.5px solid rgba(103,137,103,.48); border-radius: 50%; transform: rotate(-23deg); }
+.orbit-one { width: 260px; height: 94px; right: 8px; top: 45px; }
+.orbit-two { width: 210px; height: 65px; right: 34px; top: 59px; border-style: dashed; opacity: .65; }
+.hero-path { position: absolute; width: 220px; height: 105px; right: 19px; top: 43px; border-bottom: 3px solid #66896d; border-radius: 0 0 55% 45%; transform: rotate(-12deg); }
+.hero-path span { position: absolute; width: 10px; height: 10px; border: 2px solid #f7f4e8; border-radius: 50%; background: #789b79; }
+.hero-path span:nth-child(1) { left: 13px; bottom: 2px; }.hero-path span:nth-child(2) { left: 69px; bottom: 14px; }.hero-path span:nth-child(3) { left: 131px; bottom: 27px; }.hero-path span:nth-child(4) { right: 8px; bottom: 48px; }
+.hero-leaf { position: absolute; color: #779675; font-family: Georgia,serif; font-size: 92px; line-height: 1; opacity: .9; }
+.leaf-left { left: 2px; bottom: -8px; transform: rotate(-32deg); }.leaf-right { right: -3px; bottom: -10px; transform: scaleX(-1) rotate(-32deg); }
+.hero-note { position: absolute; right: 77px; top: 57px; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 105px; height: 72px; border: 1px solid rgba(255,255,255,.75); border-radius: 14px; color: #365642; background: rgba(250,249,239,.82); box-shadow: 0 8px 22px rgba(49,91,71,.08); transform: rotate(5deg); }
+.hero-note-mark { color: #9baf83; font-size: 17px; }.hero-note strong { font-family: 'Playfair Display',serif; font-size: 13px; }.hero-note small { margin-top: 3px; color: #82917d; font-size: 8px; }
 .summary-grid { display: grid; grid-template-columns: 1.45fr 1fr 1fr; gap: 14px; }
 .summary-card { position: relative; overflow: hidden; min-height: 145px; padding: 22px 23px; border: 1px solid #e8e8df; border-radius: 13px; background: #fbfaf6; }
 .balance-card { color: #f4f4e9; background: #315b47; border-color: #315b47; }
@@ -96,6 +119,10 @@ h2 { margin-bottom: 0; color: #2e493b; font-size: 19px; letter-spacing: -.5px; f
   .app-shell { width: min(100% - 34px, 540px); }
   .topbar { height: 68px; }
   .top-note { display: none; }
+  .hero-banner { min-height: 245px; padding: 27px 23px; margin-top: 20px; }
+  .hero-art { position: absolute; right: -102px; bottom: -24px; opacity: .48; transform: scale(.82); transform-origin: bottom right; }
+  .hero-copy { max-width: 82%; }
+  .hero-copy h1 { font-size: 34px; }
   .welcome { align-items: start; flex-direction: column; gap: 20px; padding: 39px 0 25px; }
   h1 { font-size: 38px; }
   .summary-grid { grid-template-columns: 1fr 1fr; gap: 9px; }
