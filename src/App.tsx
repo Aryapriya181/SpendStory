@@ -44,10 +44,30 @@ function App() {
   const [filter, setFilter] = useState("All");
   const [storyStep, setStoryStep] = useState(0);
   const [insightMonth, setInsightMonth] = useState(new Date().toISOString().slice(0, 7));
+  const [monthlyBudgets, setMonthlyBudgets] = useState<Record<string, number>>(() => {
+    try {
+      return JSON.parse(localStorage.getItem("spendstory-monthly-budgets-v1") || "{}") as Record<string, number>;
+    } catch {
+      return {};
+    }
+  });
+  const [budgetDraft, setBudgetDraft] = useState("");
 
   useEffect(() => {
     if (showForm) document.getElementById("expense-entry-form")?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [showForm]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("spendstory-monthly-budgets-v1", JSON.stringify(monthlyBudgets));
+    } catch {
+      // Budget settings remain usable for the current session.
+    }
+  }, [monthlyBudgets]);
+
+  useEffect(() => {
+    setBudgetDraft(monthlyBudgets[insightMonth] ? String(monthlyBudgets[insightMonth]) : "");
+  }, [insightMonth, monthlyBudgets]);
 
   const totals = useMemo(() => {
     const income = transactions.filter((item) => item.kind === "income").reduce((sum, item) => sum + item.amount, 0);
@@ -78,6 +98,17 @@ function App() {
       .sort((left, right) => right.value - left.value);
   }, [datedTransactions, insightMonth]);
   const insightTotal = monthlyCategoryTotals.reduce((sum, item) => sum + item.value, 0);
+  const selectedMonthSpent = insightTotal;
+  const selectedMonthBudget = monthlyBudgets[insightMonth] || 0;
+  const budgetUsedPercent = selectedMonthBudget > 0 ? (selectedMonthSpent / selectedMonthBudget) * 100 : 0;
+  const budgetRemaining = selectedMonthBudget - selectedMonthSpent;
+
+  function saveMonthlyBudget(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const value = Number(budgetDraft);
+    if (!Number.isFinite(value) || value <= 0) return;
+    setMonthlyBudgets((current) => ({ ...current, [insightMonth]: value }));
+  }
 
   function addExpense(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -164,6 +195,38 @@ function App() {
       <section className="period-overview" aria-label="Spending totals">
         <article className="period-card"><span className="period-icon">☀</span><div><p>Spent today</p><strong>{money(todaySpent)}</strong></div></article>
         <article className="period-card"><span className="period-icon">◷</span><div><p>Spent this month</p><strong>{money(monthSpent)}</strong></div></article>
+      </section>
+
+      <section className="budget-panel panel" aria-label="Monthly budget tracker">
+        <div className="budget-heading">
+          <div><p className="eyebrow">A PLAN THAT FEELS RIGHT</p><h2>Monthly budget</h2></div>
+          <span className="budget-month">{insightMonth}</span>
+        </div>
+        <form className="budget-form" onSubmit={saveMonthlyBudget}>
+          <label htmlFor="monthly-budget-amount">Set your spending limit (₹)</label>
+          <div className="budget-input-row">
+            <input id="monthly-budget-amount" type="number" min="1" step="1" value={budgetDraft} onChange={(event) => setBudgetDraft(event.target.value)} placeholder="e.g. 10000" required />
+            <button className="primary-button" type="submit">Save budget</button>
+          </div>
+        </form>
+        {selectedMonthBudget > 0 ? (
+          <>
+            <div className="budget-stats">
+              <div><span>Spent</span><strong>{money(selectedMonthSpent)}</strong></div>
+              <div><span>Budget</span><strong>{money(selectedMonthBudget)}</strong></div>
+              <div><span>{budgetRemaining >= 0 ? "Remaining" : "Over budget"}</span><strong className={budgetRemaining >= 0 ? "budget-positive" : "budget-warning"}>{money(Math.abs(budgetRemaining))}</strong></div>
+            </div>
+            <div className="budget-progress-track" role="progressbar" aria-label="Monthly budget used" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, Math.round(budgetUsedPercent))}>
+              <div className={"budget-progress-fill" + (budgetUsedPercent >= 100 ? " over" : budgetUsedPercent >= 80 ? " nearing" : "")} style={{ width: Math.min(100, budgetUsedPercent) + "%" }} />
+            </div>
+            <p className={"budget-message" + (budgetUsedPercent >= 100 ? " warning" : budgetUsedPercent >= 80 ? " nearing" : "")}>
+              {budgetUsedPercent >= 100 ? "You've reached this month's limit. Take a moment to review your spending." : budgetUsedPercent >= 80 ? "You're getting close to your monthly limit. Keep an eye on the remaining balance." : "You're within your monthly plan. Keep going at your own pace."}
+              <span>{Math.round(budgetUsedPercent)}% used</span>
+            </p>
+          </>
+        ) : (
+          <p className="budget-empty">Set a limit for {insightMonth} to start tracking your monthly spending plan.</p>
+        )}
       </section>
 
       <section className="insights-panel panel" aria-label="Monthly spending insights">
