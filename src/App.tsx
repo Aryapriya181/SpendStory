@@ -43,6 +43,7 @@ function App() {
   const [category, setCategory] = useState("Food");
   const [filter, setFilter] = useState("All");
   const [storyStep, setStoryStep] = useState(0);
+  const [insightMonth, setInsightMonth] = useState(new Date().toISOString().slice(0, 7));
 
   useEffect(() => {
     if (showForm) document.getElementById("expense-entry-form")?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -63,6 +64,20 @@ function App() {
   const visibleTransactions = transactions.filter((item) =>
     filter === "All" ? true : item.kind === "expense" && item.category === filter
   );
+
+  const monthlyCategoryTotals = useMemo(() => {
+    const totalsByCategory = datedTransactions
+      .filter((item) => item.kind === "expense" && item.date.startsWith(insightMonth))
+      .reduce<Record<string, number>>((result, item) => {
+        result[item.category] = (result[item.category] || 0) + item.amount;
+        return result;
+      }, {});
+    const total = Object.values(totalsByCategory).reduce((sum, value) => sum + value, 0);
+    return Object.entries(totalsByCategory)
+      .map(([name, value]) => ({ name, value, percentage: total ? (value / total) * 100 : 0 }))
+      .sort((left, right) => right.value - left.value);
+  }, [datedTransactions, insightMonth]);
+  const insightTotal = monthlyCategoryTotals.reduce((sum, item) => sum + item.value, 0);
 
   function addExpense(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -149,6 +164,27 @@ function App() {
       <section className="period-overview" aria-label="Spending totals">
         <article className="period-card"><span className="period-icon">☀</span><div><p>Spent today</p><strong>{money(todaySpent)}</strong></div></article>
         <article className="period-card"><span className="period-icon">◷</span><div><p>Spent this month</p><strong>{money(monthSpent)}</strong></div></article>
+      </section>
+
+      <section className="insights-panel panel" aria-label="Monthly spending insights">
+        <div className="insights-heading">
+          <div><p className="eyebrow">UNDERSTAND YOUR HABITS</p><h2>Where your money goes</h2></div>
+          <label className="month-picker">Month<input type="month" value={insightMonth} onChange={(event) => setInsightMonth(event.target.value)} /></label>
+        </div>
+        <div className="insights-total"><span>Total expenses</span><strong>{money(insightTotal)}</strong></div>
+        {monthlyCategoryTotals.length === 0 ? (
+          <p className="insights-empty">No dated expenses for this month yet. Add an expense to start building your monthly picture.</p>
+        ) : (
+          <div className="category-breakdown">
+            {monthlyCategoryTotals.map((item) => (
+              <div className="category-row" key={item.name}>
+                <div className="category-label"><strong>{item.name}</strong><span>{money(item.value)} · {Math.round(item.percentage)}%</span></div>
+                <div className="category-track"><div className="category-fill" style={{ width: item.percentage + "%" }} /></div>
+              </div>
+            ))}
+          </div>
+        )}
+        <p className="insights-footnote">Based on expenses recorded for the selected month.</p>
       </section>
 
       <section className="content-grid">
