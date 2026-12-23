@@ -62,13 +62,20 @@ function App() {
         <button className="avatar" aria-label="Profile">A</button>
       </header>
 
-      <section className="welcome">
-        <div>
-          <p className="eyebrow">YOUR MONEY, YOUR STORY</p>
-          <h1>A little more clarity.<br /><em>A lot more balance.</em></h1>
+      <section className="hero-banner">
+        <div className="hero-copy">
+          <p className="eyebrow">A CALMER WAY TO SEE YOUR MONEY</p>
+          <h1>Track. Reflect. <em>Grow.</em></h1>
           <p className="welcome-copy">Understand your money. Find your balance.</p>
+          <button className="hero-link" onClick={() => setShowForm(true)}>Add your first expense <span>→</span></button>
         </div>
-        <div className="month-pill"><span>◷</span> December 2026</div>
+        <div className="hero-art" aria-hidden="true">
+          <div className="hero-orbit orbit-one"></div><div className="hero-orbit orbit-two"></div>
+          <div className="hero-sun"></div>
+          <div className="hero-leaf leaf-left">❧</div><div className="hero-leaf leaf-right">❧</div>
+          <div className="hero-path"><span></span><span></span><span></span><span></span></div>
+          <div className="hero-note"><span className="hero-note-mark">✳</span><strong>Small steps</strong><small>add up to balance</small></div>
+        </div>
       </section>
 
       <section className="summary-grid" aria-label="Money overview">
