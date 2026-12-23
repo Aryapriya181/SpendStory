@@ -39,15 +39,26 @@ function App() {
   const [showForm, setShowForm] = useState(false);
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
+  const [entryDate, setEntryDate] = useState(new Date().toISOString().slice(0, 10));
   const [category, setCategory] = useState("Food");
   const [filter, setFilter] = useState("All");
   const [storyStep, setStoryStep] = useState(0);
+
+  useEffect(() => {
+    if (showForm) document.getElementById("expense-entry-form")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [showForm]);
 
   const totals = useMemo(() => {
     const income = transactions.filter((item) => item.kind === "income").reduce((sum, item) => sum + item.amount, 0);
     const spent = transactions.filter((item) => item.kind === "expense").reduce((sum, item) => sum + item.amount, 0);
     return { income, spent, balance: income - spent };
   }, [transactions]);
+
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const monthKey = todayKey.slice(0, 7);
+  const datedTransactions = transactions.filter((item) => /^\\d{4}-\\d{2}-\\d{2}$/.test(item.date));
+  const todaySpent = datedTransactions.filter((item) => item.kind === "expense" && item.date === todayKey).reduce((sum, item) => sum + item.amount, 0);
+  const monthSpent = datedTransactions.filter((item) => item.kind === "expense" && item.date.startsWith(monthKey)).reduce((sum, item) => sum + item.amount, 0);
 
   const visibleTransactions = transactions.filter((item) =>
     filter === "All" ? true : item.kind === "expense" && item.category === filter
@@ -58,11 +69,12 @@ function App() {
     const numericAmount = Number(amount);
     if (!title.trim() || !Number.isFinite(numericAmount) || numericAmount <= 0) return;
     setTransactions((current) => [
-      { id: Date.now(), title: title.trim(), category, date: "Just now", amount: numericAmount, kind: "expense" },
+      { id: Date.now(), title: title.trim(), category, date: entryDate, amount: numericAmount, kind: "expense" },
       ...current
     ]);
     setTitle("");
     setAmount("");
+    setEntryDate(new Date().toISOString().slice(0, 10));
     setCategory("Food");
     setShowForm(false);
   }
@@ -134,6 +146,11 @@ function App() {
         </article>
       </section>
 
+      <section className="period-overview" aria-label="Spending totals">
+        <article className="period-card"><span className="period-icon">☀</span><div><p>Spent today</p><strong>{money(todaySpent)}</strong></div></article>
+        <article className="period-card"><span className="period-icon">◷</span><div><p>Spent this month</p><strong>{money(monthSpent)}</strong></div></article>
+      </section>
+
       <section className="content-grid">
         <article className="panel transactions-panel">
           <div className="panel-heading">
@@ -144,10 +161,11 @@ function App() {
           </div>
 
           {showForm && (
-            <form className="expense-form" onSubmit={addExpense}>
+            <form id="expense-entry-form" className="expense-form" onSubmit={addExpense}>
               <label>What was it for?<input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Lunch with friends" required /></label>
               <div className="form-row">
                 <label>Amount (₹)<input type="number" min="1" step="1" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="250" required /></label>
+                <label>Date<input type="date" value={entryDate} onChange={(event) => setEntryDate(event.target.value)} required /></label>
                 <label>Category<select value={category} onChange={(event) => setCategory(event.target.value)}><option>Food</option><option>Travel</option><option>Study</option><option>Shopping</option><option>Bills</option><option>Other</option></select></label>
               </div>
               <button className="primary-button form-submit" type="submit">Save expense <span>→</span></button>
