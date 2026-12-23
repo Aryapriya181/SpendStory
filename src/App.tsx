@@ -16,7 +16,32 @@ const startingTransactions: Transaction[] = [
   { id: 4, title: "Notebook", category: "Study", date: "Yesterday", amount: 120, kind: "expense" }
 ];
 
-const money = (amount: number) =>
+
+function parseCsv(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let quoted = false;
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text[index];
+    if (quoted) {
+      if (char === '"' && text[index + 1] === '"') { cell += '"'; index += 1; }
+      else if (char === '"') quoted = false;
+      else cell += char;
+    } else if (char === '"' && cell.length === 0) quoted = true;
+    else if (char === ",") { row.push(cell); cell = ""; }
+    else if (char === "\n" || char === "\r") {
+      if (char === "\r" && text[index + 1] === "\n") index += 1;
+      row.push(cell); cell = "";
+      if (row.some((value) => value.length > 0)) rows.push(row);
+      row = [];
+    } else cell += char;
+  }
+  row.push(cell);
+  if (row.some((value) => value.length > 0)) rows.push(row);
+  return rows;
+}
+\nconst money = (amount: number) =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount);
 
 function App() {
@@ -36,7 +61,7 @@ function App() {
       // The app remains usable if browser storage is unavailable or full.
     }
   }, [transactions]);
-  const [showForm, setShowForm] = useState(false);
+  const [showForm, setShowForm] = useState(false);\n  const [importMessage, setImportMessage] = useState("");
   const [editingId, setEditingId] = useState<number | null>(null);
   const [calendarMonth, setCalendarMonth] = useState(new Date().toISOString().slice(0, 7));
   const [selectedCalendarDate, setSelectedCalendarDate] = useState(new Date().toISOString().slice(0, 10));
@@ -150,7 +175,65 @@ function App() {
     URL.revokeObjectURL(url);
   }
 
-  function saveMonthlyBudget(event: React.FormEvent<HTMLFormElement>) {
+
+  async function importTransactions(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      setImportMessage("This file is larger than 5 MB. Please choose a smaller CSV backup.");
+      return;
+    }
+    try {
+      const text = (await file.text()).replace(/^\\uFEFF/, "");
+      const rows = parseCsv(text);
+      const expected = ["title", "type", "category", "date", "amount (inr)"];
+      const headers = rows[0]?.map((value) => value.trim().toLowerCase());
+      if (!headers || expected.some((header, index) => headers[index] !== header) || headers.length !== expected.length) {
+        setImportMessage("This CSV doesn't look like a SpendStory backup. Please use a file exported from SpendStory.");
+        return;
+      }
+      const imported: Transaction[] = [];
+      for (const row of rows.slice(1)) {
+        if (row.length !== 5) continue;
+        const [rawTitle, rawKind, rawCategory, rawDate, rawAmount] = row;
+        const kind = rawKind.trim().toLowerCase();
+        const numericAmount = Number(rawAmount.trim().replace(/,/g, ""));
+        const date = rawDate.trim();
+        if (!rawTitle.trim() || (kind !== "expense" && kind !== "income") || !rawCategory.trim() || !date || !Number.isFinite(numericAmount) || numericAmount <= 0) continue;
+        imported.push({
+          id: Date.now() + imported.length,
+          title: rawTitle.trim(),
+          kind,
+          category: rawCategory.trim(),
+          date,
+          amount: numericAmount
+        });
+      }
+      if (imported.length === 0) {
+        setImportMessage("No valid transactions were found in that CSV.");
+        return;
+      }
+      const existingKeys = new Set(transactions.map((item) => [item.title, item.kind, item.category, item.date, item.amount].join("|")));
+      const unique = imported.filter((item) => !existingKeys.has([item.title, item.kind, item.category, item.date, item.amount].join("|")));
+      const duplicates = imported.length - unique.length;
+      if (unique.length === 0) {
+        setImportMessage("Those transactions are already in SpendStory. No duplicates were added.");
+        return;
+      }
+      const confirmed = window.confirm("Import " + unique.length + " transaction(s)? " + duplicates + " duplicate(s) will be skipped. Your existing transactions will be kept.");
+      if (!confirmed) return;
+      setTransactions((current) => {
+        const currentKeys = new Set(current.map((item) => [item.title, item.kind, item.category, item.date, item.amount].join("|")));
+        const additions = unique.filter((item) => !currentKeys.has([item.title, item.kind, item.category, item.date, item.amount].join("|")));
+        return [...additions, ...current];
+      });
+      setImportMessage("Imported " + unique.length + " transaction(s). Existing records were kept; duplicates were skipped.");
+    } catch {
+      setImportMessage("We couldn't read that file. Please try a valid SpendStory CSV export.");
+    }
+  }
+\n  function saveMonthlyBudget(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const value = Number(budgetDraft);
     if (!Number.isFinite(value) || value <= 0) return;
@@ -365,12 +448,14 @@ function App() {
           <div className="panel-heading">
             <div><p className="eyebrow">THE LITTLE DETAILS</p><h2>Recent activity</h2></div>
             <div className="activity-header-actions">
+              <label className="import-button">↑ Import CSV<input className="import-file-input" type="file" accept=".csv,text/csv" onChange={importTransactions} /></label>
               <button className="export-button" type="button" onClick={exportTransactions} disabled={transactions.length === 0}>↓ Export CSV</button>
               <button className="primary-button" onClick={() => setShowForm((open) => !open)}>
                 <span>{showForm ? "×" : "+"}</span> {showForm ? "Close" : "Add expense"}
               </button>
             </div>
           </div>
+          {importMessage && <p className="import-message" role="status">{importMessage}</p>}
 
           {showForm && (
             <form id="expense-entry-form" className="expense-form" onSubmit={addTransaction}>
