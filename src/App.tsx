@@ -41,6 +41,7 @@ function App() {
   const [amount, setAmount] = useState("");
   const [entryDate, setEntryDate] = useState(new Date().toISOString().slice(0, 10));
   const [category, setCategory] = useState("Food");
+  const [transactionKind, setTransactionKind] = useState<"expense" | "income">("expense");
   const [filter, setFilter] = useState("All");
   const [storyStep, setStoryStep] = useState(0);
   const [insightMonth, setInsightMonth] = useState(new Date().toISOString().slice(0, 7));
@@ -110,18 +111,19 @@ function App() {
     setMonthlyBudgets((current) => ({ ...current, [insightMonth]: value }));
   }
 
-  function addExpense(event: React.FormEvent<HTMLFormElement>) {
+  function addTransaction(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const numericAmount = Number(amount);
     if (!title.trim() || !Number.isFinite(numericAmount) || numericAmount <= 0) return;
     setTransactions((current) => [
-      { id: Date.now(), title: title.trim(), category, date: entryDate, amount: numericAmount, kind: "expense" },
+      { id: Date.now(), title: title.trim(), category, date: entryDate, amount: numericAmount, kind: transactionKind },
       ...current
     ]);
     setTitle("");
     setAmount("");
     setEntryDate(new Date().toISOString().slice(0, 10));
     setCategory("Food");
+    setTransactionKind("expense");
     setShowForm(false);
   }
 
@@ -260,14 +262,18 @@ function App() {
           </div>
 
           {showForm && (
-            <form id="expense-entry-form" className="expense-form" onSubmit={addExpense}>
-              <label>What was it for?<input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="e.g. Lunch with friends" required /></label>
+            <form id="expense-entry-form" className="expense-form" onSubmit={addTransaction}>
+              <div className="entry-kind-switch" aria-label="Choose entry type">
+                <button type="button" className={transactionKind === "expense" ? "entry-kind active expense-kind" : "entry-kind"} onClick={() => { setTransactionKind("expense"); setCategory("Food"); }}>Expense</button>
+                <button type="button" className={transactionKind === "income" ? "entry-kind active income-kind" : "entry-kind"} onClick={() => { setTransactionKind("income"); setCategory("Income"); }}>Income</button>
+              </div>
+              <label>What was it for?<input value={title} onChange={(event) => setTitle(event.target.value)} placeholder={transactionKind === "income" ? "e.g. Monthly allowance" : "e.g. Lunch with friends"} required /></label>
               <div className="form-row">
                 <label>Amount (₹)<input type="number" min="1" step="1" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="250" required /></label>
                 <label>Date<input type="date" value={entryDate} onChange={(event) => setEntryDate(event.target.value)} required /></label>
-                <label>Category<select value={category} onChange={(event) => setCategory(event.target.value)}><option>Food</option><option>Travel</option><option>Study</option><option>Shopping</option><option>Bills</option><option>Other</option></select></label>
+                <label>Category<select value={category} onChange={(event) => setCategory(event.target.value)}>{transactionKind === "income" ? <><option>Income</option><option>Allowance</option><option>Gift</option><option>Other</option></> : <><option>Food</option><option>Travel</option><option>Study</option><option>Shopping</option><option>Bills</option><option>Other</option></>}</select></label>
               </div>
-              <button className="primary-button form-submit" type="submit">Save expense <span>→</span></button>
+              <button className="primary-button form-submit" type="submit">Save {transactionKind} <span>→</span></button>
             </form>
           )}
 
