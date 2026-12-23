@@ -584,3 +584,12 @@ input, select, button { font-family: inherit; }
   .reflection-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .footer { flex-wrap:wrap; }
 }
+
+
+/* Keep the selected story step readable with every accent colour */
+.app-shell[class*="accent-"] .story-dot.active,
+.app-shell[class*="accent-"] .story-dot:hover {
+  color:#203D30;
+  background:var(--accent-soft,#E8EEE3);
+  border-color:var(--accent-main,#315B47);
+}
