@@ -334,3 +334,57 @@ body { background: #F5F1E6; }
 .import-file-input { display:none; }
 .import-message { margin:12px 0 0; padding:10px 12px; border:1px solid #DCE4D8; border-radius:8px; color:#45664A; background:#F1F4EC; font-size:10px; line-height:1.5; }
 @media(max-width:520px) { .import-button { padding:8px 9px; font-size:9px; } }
+
+
+/* Dashboard finishing polish */
+:root { scroll-behavior: smooth; }
+button, input, select { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid rgba(113,140,112,.42);
+  outline-offset: 3px;
+}
+.summary-card, .period-card, .panel {
+  box-shadow: 0 5px 18px rgba(42,61,43,.035);
+}
+.summary-card:not(.balance-card), .period-card, .panel {
+  transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+.summary-card:not(.balance-card):hover, .period-card:hover {
+  border-color: #D2DCCB;
+  box-shadow: 0 9px 24px rgba(42,61,43,.07);
+  transform: translateY(-2px);
+}
+.panel { border-radius: 15px; }
+.panel-heading { gap: 14px; }
+.panel-heading h2, .calendar-heading h2, .insights-heading h2, .budget-heading h2 {
+  letter-spacing: -.25px;
+}
+.activity-header-actions { flex-wrap: wrap; }
+.import-button, .export-button, .transaction-actions button, .cancel-edit-button, .calendar-nav button, .filter-chip {
+  transition: color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.import-button:active, .export-button:active, .primary-button:active, .hero-link:active {
+  transform: translateY(1px);
+}
+.transaction { min-width: 0; }
+.transaction-info strong { line-height: 1.4; }
+.transaction-info span { line-height: 1.4; }
+.transaction-actions button { min-height: 27px; }
+.expense-form { box-shadow: inset 0 1px 0 rgba(255,255,255,.65); }
+input, select, button { font-family: inherit; }
+@media (max-width: 520px) {
+  .panel-heading { flex-wrap: wrap; }
+  .activity-header-actions { width: 100%; justify-content: flex-start; }
+  .activity-header-actions > * { flex: 1 1 auto; }
+  .transaction { align-items: flex-start; }
+  .transaction-trailing { max-width: 42%; }
+  .transaction-info { padding-top: 2px; }
+  .budget-panel, .insights-panel { padding: 19px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto; }
+  .summary-card, .period-card, .panel, .import-button, .export-button,
+  .transaction-actions button, .cancel-edit-button, .calendar-nav button, .filter-chip {
+    transition: none !important;
+  }
+}
