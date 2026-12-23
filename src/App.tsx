@@ -42,6 +42,13 @@ function parseCsv(text: string): string[][] {
   return rows;
 }
 
+function localDateKey(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return year + "-" + month + "-" + day;
+}
+
 const money = (amount: number) =>
   new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(amount);
 
@@ -65,16 +72,16 @@ function App() {
   const [showForm, setShowForm] = useState(false);
   const [importMessage, setImportMessage] = useState("");
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [calendarMonth, setCalendarMonth] = useState(new Date().toISOString().slice(0, 7));
-  const [selectedCalendarDate, setSelectedCalendarDate] = useState(new Date().toISOString().slice(0, 10));
+  const [calendarMonth, setCalendarMonth] = useState(localDateKey().slice(0, 7));
+  const [selectedCalendarDate, setSelectedCalendarDate] = useState(localDateKey());
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
-  const [entryDate, setEntryDate] = useState(new Date().toISOString().slice(0, 10));
+  const [entryDate, setEntryDate] = useState(localDateKey());
   const [category, setCategory] = useState("Food");
   const [transactionKind, setTransactionKind] = useState<"expense" | "income">("expense");
   const [filter, setFilter] = useState("All");
   const [storyStep, setStoryStep] = useState(0);
-  const [insightMonth, setInsightMonth] = useState(new Date().toISOString().slice(0, 7));
+  const [insightMonth, setInsightMonth] = useState(localDateKey().slice(0, 7));
   const [monthlyBudgets, setMonthlyBudgets] = useState<Record<string, number>>(() => {
     try {
       return JSON.parse(localStorage.getItem("spendstory-monthly-budgets-v1") || "{}") as Record<string, number>;
@@ -106,7 +113,7 @@ function App() {
     return { income, spent, balance: income - spent };
   }, [transactions]);
 
-  const todayKey = new Date().toISOString().slice(0, 10);
+  const todayKey = localDateKey();
   const monthKey = todayKey.slice(0, 7);
   const datedTransactions = transactions.filter((item) => /^\d{4}-\d{2}-\d{2}$/.test(item.date));
   const calendarFirstDay = new Date(calendarMonth + "-01T12:00:00");
@@ -170,7 +177,7 @@ function App() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "spendstory-transactions-" + new Date().toISOString().slice(0, 10) + ".csv";
+    link.download = "spendstory-transactions-" + localDateKey() + ".csv";
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -261,7 +268,7 @@ function App() {
     }
     setTitle("");
     setAmount("");
-    setEntryDate(new Date().toISOString().slice(0, 10));
+    setEntryDate(localDateKey());
     setCategory("Food");
     setTransactionKind("expense");
     setEditingId(null);
@@ -272,7 +279,7 @@ function App() {
     setEditingId(item.id);
     setTitle(item.title);
     setAmount(String(item.amount));
-    setEntryDate(/^\d{4}-\d{2}-\d{2}$/.test(item.date) ? item.date : new Date().toISOString().slice(0, 10));
+    setEntryDate(/^\d{4}-\d{2}-\d{2}$/.test(item.date) ? item.date : localDateKey());
     setCategory(item.category);
     setTransactionKind(item.kind);
     setShowForm(true);
