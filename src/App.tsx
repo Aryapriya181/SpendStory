@@ -37,6 +37,8 @@ function App() {
     }
   }, [transactions]);
   const [showForm, setShowForm] = useState(false);
+  const [calendarMonth, setCalendarMonth] = useState(new Date().toISOString().slice(0, 7));
+  const [selectedCalendarDate, setSelectedCalendarDate] = useState(new Date().toISOString().slice(0, 10));
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
   const [entryDate, setEntryDate] = useState(new Date().toISOString().slice(0, 10));
@@ -78,6 +80,22 @@ function App() {
 
   const todayKey = new Date().toISOString().slice(0, 10);
   const monthKey = todayKey.slice(0, 7);
+  const calendarFirstDay = new Date(calendarMonth + "-01T12:00:00");
+  const calendarDayCount = new Date(calendarFirstDay.getFullYear(), calendarFirstDay.getMonth() + 1, 0).getDate();
+  const calendarCells: (string | null)[] = [
+    ...Array.from({ length: calendarFirstDay.getDay() }, () => null),
+    ...Array.from({ length: calendarDayCount }, (_, index) => calendarMonth + "-" + String(index + 1).padStart(2, "0"))
+  ];
+  const selectedDayTransactions = datedTransactions.filter((item) => item.date === selectedCalendarDate);
+  const selectedDaySpent = selectedDayTransactions.filter((item) => item.kind === "expense").reduce((sum, item) => sum + item.amount, 0);
+  const selectedDayIncome = selectedDayTransactions.filter((item) => item.kind === "income").reduce((sum, item) => sum + item.amount, 0);
+  const calendarMonthLabel = calendarFirstDay.toLocaleDateString("en-IN", { month: "long", year: "numeric" });
+  function changeCalendarMonth(offset: number) {
+    const next = new Date(calendarFirstDay.getFullYear(), calendarFirstDay.getMonth() + offset, 1);
+    const nextMonth = next.getFullYear() + "-" + String(next.getMonth() + 1).padStart(2, "0");
+    setCalendarMonth(nextMonth);
+    setSelectedCalendarDate(nextMonth + "-01");
+  }
   const datedTransactions = transactions.filter((item) => /^\\d{4}-\\d{2}-\\d{2}$/.test(item.date));
   const todaySpent = datedTransactions.filter((item) => item.kind === "expense" && item.date === todayKey).reduce((sum, item) => sum + item.amount, 0);
   const monthSpent = datedTransactions.filter((item) => item.kind === "expense" && item.date.startsWith(monthKey)).reduce((sum, item) => sum + item.amount, 0);
@@ -197,6 +215,38 @@ function App() {
       <section className="period-overview" aria-label="Spending totals">
         <article className="period-card"><span className="period-icon">☀</span><div><p>Spent today</p><strong>{money(todaySpent)}</strong></div></article>
         <article className="period-card"><span className="period-icon">◷</span><div><p>Spent this month</p><strong>{money(monthSpent)}</strong></div></article>
+      </section>
+
+      <section className="calendar-panel panel" aria-label="Spending calendar">
+        <div className="calendar-heading">
+          <div><p className="eyebrow">YOUR MONEY, DAY BY DAY</p><h2>Spending calendar</h2></div>
+          <div className="calendar-nav">
+            <button type="button" aria-label="Previous month" onClick={() => changeCalendarMonth(-1)}>‹</button>
+            <strong>{calendarMonthLabel}</strong>
+            <button type="button" aria-label="Next month" onClick={() => changeCalendarMonth(1)}>›</button>
+          </div>
+        </div>
+        <div className="calendar-weekdays">{["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map((day) => <span key={day}>{day}</span>)}</div>
+        <div className="calendar-grid">
+          {calendarCells.map((day, index) => day ? (
+            <button type="button" key={day} className={"calendar-day" + (selectedCalendarDate === day ? " selected" : "") + (day === todayKey ? " today" : "")} onClick={() => setSelectedCalendarDate(day)}>
+              <span>{Number(day.slice(-2))}</span>
+              {datedTransactions.some((item) => item.date === day) && <i className="calendar-mark" aria-label="Transactions recorded" />}
+            </button>
+          ) : <span className="calendar-blank" key={"blank-" + index} />)}
+        </div>
+        <div className="calendar-day-detail">
+          <div className="calendar-detail-heading">
+            <div><span>SELECTED DAY</span><strong>{new Date(selectedCalendarDate + "T12:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</strong></div>
+            <div className="calendar-day-totals"><span>Spent <b>{money(selectedDaySpent)}</b></span><span>Received <b>{money(selectedDayIncome)}</b></span></div>
+          </div>
+          {selectedDayTransactions.length ? selectedDayTransactions.map((item) => (
+            <div className="calendar-transaction" key={item.id}>
+              <span>{item.title}<small>{item.category}</small></span>
+              <strong className={item.kind === "income" ? "amount-positive" : "amount-negative"}>{item.kind === "income" ? "+" : "−"}{money(item.amount)}</strong>
+            </div>
+          )) : <p className="calendar-empty">A quiet day. No transactions recorded here yet.</p>}
+        </div>
       </section>
 
       <section className="insights-panel panel" aria-label="Monthly spending insights">
