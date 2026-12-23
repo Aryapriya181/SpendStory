@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=Cormorant+Garamond:wght@600;700&display=swap');
 
 :root {
   font-family: 'DM Sans', sans-serif;
@@ -220,3 +220,57 @@ body { background: #F5F1E6; }
 .expense-form { scroll-margin-top: 25px; }
 @media (max-width:520px) { .period-overview { grid-template-columns: 1fr; gap: 9px; } }
 @media (prefers-reduced-motion: reduce) { .brand-name { animation: none !important; } .brand:hover .brand-mark, .hero-link:hover { transform: none; } }
+
+
+/* Hero headline finish: give "Grow" its own confident, elegant voice */
+.story-hero .hero-copy h1 {
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  letter-spacing: -2.1px;
+}
+.story-hero .hero-copy h1 .grow-word {
+  position: relative;
+  display: inline-block;
+  margin-left: 2px;
+  padding: 0 3px 5px 1px;
+  color: #6F8D70;
+  font-family: 'Cormorant Garamond', 'Playfair Display', serif;
+  font-size: 1.19em;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: -1.6px;
+  line-height: .9;
+  text-shadow: 0 2px 0 rgba(255,255,255,.34);
+  transition: color .3s ease, transform .3s ease, text-shadow .3s ease;
+}
+.story-hero .hero-copy h1 .grow-word::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 3px;
+  bottom: 0;
+  height: 3px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #A7B995, #C4A875, #A7B995);
+  transform: scaleX(.42);
+  transform-origin: left center;
+  opacity: .8;
+  transition: transform .45s cubic-bezier(.2,.8,.2,1), opacity .3s ease;
+}
+.story-hero .hero-copy h1:hover .grow-word {
+  color: #456F50;
+  transform: translateY(-2px);
+  text-shadow: 0 5px 13px rgba(72,105,73,.16);
+}
+.story-hero .hero-copy h1:hover .grow-word::after {
+  transform: scaleX(1);
+  opacity: 1;
+}
+@media (max-width:760px) {
+  .story-hero .hero-copy h1 { letter-spacing: -1.7px; }
+  .story-hero .hero-copy h1 .grow-word { font-size: 1.13em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-hero .hero-copy h1 .grow-word,
+  .story-hero .hero-copy h1 .grow-word::after { transition: none !important; }
+}
