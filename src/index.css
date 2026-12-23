@@ -418,3 +418,85 @@ input, select, button { font-family: inherit; }
 .compact-mode .panel { margin-bottom:11px; }
 .compact-mode .content-grid { margin-top:11px; }
 @media (prefers-reduced-motion:reduce) { .settings-dialog { animation:none; } .avatar { transition:none; } }
+
+
+/* Appearance modes: dark theme and device-following system theme */
+.app-shell.theme-dark { color:#E8EDE5; }
+.app-shell.theme-dark .topbar { border-color:#34483B; }
+.app-shell.theme-dark .brand-name { background:none; color:#E2EBDD; -webkit-text-fill-color:#E2EBDD; }
+.app-shell.theme-dark .brand-tagline,.app-shell.theme-dark .top-note { color:#A9B7A8; }
+.app-shell.theme-dark .avatar { color:#E5EDE2; background:#344B3C; }
+.app-shell.theme-dark .hero-banner { background:linear-gradient(112deg,#263D31 0%,#2B4034 52%,#304637 100%); border-color:#405744; }
+.app-shell.theme-dark .hero-copy .eyebrow,.app-shell.theme-dark .hero-copy .welcome-copy,.app-shell.theme-dark .scene-caption,.app-shell.theme-dark .scene-caption small { color:#C0CEBB; }
+.app-shell.theme-dark .hero-copy h1,.app-shell.theme-dark .hero-copy h1 em { color:#E5EBDD; }
+.app-shell.theme-dark .story-dot { color:#C1D0BD; border-color:#526B55; background:#314838; }
+.app-shell.theme-dark .story-dot:hover,.app-shell.theme-dark .story-dot.active { color:#203629; background:#B6C8AA; border-color:#B6C8AA; }
+.app-shell.theme-dark .summary-card,.app-shell.theme-dark .panel,.app-shell.theme-dark .period-card { color:#E5EBDD; background:#263A2F; border-color:#3A5141; }
+.app-shell.theme-dark .balance-card { background:#496A50; border-color:#496A50; }
+.app-shell.theme-dark .card-label,.app-shell.theme-dark .card-foot,.app-shell.theme-dark .period-card p { color:#B4C2B0; }
+.app-shell.theme-dark .medium-amount,.app-shell.theme-dark h2,.app-shell.theme-dark .period-card strong,.app-shell.theme-dark .transaction-info strong,.app-shell.theme-dark .calendar-detail-heading strong,.app-shell.theme-dark .budget-stats strong,.app-shell.theme-dark .insights-total strong { color:#E0EBDD; }
+.app-shell.theme-dark .insight-panel { background:#304638; border-color:#405A46; }
+.app-shell.theme-dark .insight-panel .eyebrow,.app-shell.theme-dark .insight-panel > p:not(.eyebrow),.app-shell.theme-dark .insight-footer { color:#B7C6B3; }
+.app-shell.theme-dark .quote-card { background:#526C55; }
+.app-shell.theme-dark .transaction,.app-shell.theme-dark .calendar-day-detail,.app-shell.theme-dark .calendar-transaction { border-color:#3A4D40; }
+.app-shell.theme-dark .transaction-info span,.app-shell.theme-dark .demo-note,.app-shell.theme-dark .empty-state,.app-shell.theme-dark .calendar-empty,.app-shell.theme-dark .insights-footnote { color:#A8B7A5; }
+.app-shell.theme-dark .filter-chip,.app-shell.theme-dark .calendar-day,.app-shell.theme-dark .calendar-nav button { color:#C5D2C1; background:#304638; border-color:#455B49; }
+.app-shell.theme-dark .filter-chip.active,.app-shell.theme-dark .calendar-day.selected { color:#203629; background:#B6C8AA; border-color:#B6C8AA; }
+.app-shell.theme-dark .calendar-weekdays span,.app-shell.theme-dark .calendar-day-totals span,.app-shell.theme-dark .budget-stats span { color:#AAB9A6; }
+.app-shell.theme-dark .calendar-day.today:not(.selected) { border-color:#C6A875; }
+.app-shell.theme-dark .expense-form { background:#293E32; border-color:#405744; }
+.app-shell.theme-dark .expense-form input,.app-shell.theme-dark .expense-form select,.app-shell.theme-dark .budget-input-row input,.app-shell.theme-dark .month-picker input { color:#E5EBDD; background:#1F3027; border-color:#455B49; }
+.app-shell.theme-dark .budget-month,.app-shell.theme-dark .period-icon { color:#D3E0CE; background:#3A5141; }
+.app-shell.theme-dark .budget-progress-track,.app-shell.theme-dark .category-track { background:#405346; }
+.app-shell.theme-dark .budget-message,.app-shell.theme-dark .budget-empty,.app-shell.theme-dark .category-label,.app-shell.theme-dark .month-picker { color:#B5C2B1; }
+.app-shell.theme-dark .settings-dialog { color:#E5EBDD; background:#263A2F; border-color:#455B49; }
+.app-shell.theme-dark .settings-dialog-heading h2,.app-shell.theme-dark .setting-row strong,.app-shell.theme-dark .settings-note strong { color:#E0EBDD; }
+.app-shell.theme-dark .setting-row { border-color:#405346; }
+.app-shell.theme-dark .setting-row p,.app-shell.theme-dark .settings-note p { color:#B1BFAE; }
+.app-shell.theme-dark .setting-row select { color:#E5EBDD; background:#1F3027; border-color:#455B49; }
+.app-shell.theme-dark .settings-note { background:#304638; border-color:#455B49; }
+.app-shell.theme-dark .settings-close,.app-shell.theme-dark .export-button,.app-shell.theme-dark .import-button,.app-shell.theme-dark .transaction-actions button,.app-shell.theme-dark .cancel-edit-button { color:#D0DDCA; background:#304638; border-color:#455B49; }
+.app-shell.theme-dark .footer { color:#AAB9A6; }
+.app-shell.theme-dark .form-edit-heading { color:#D5E2D0; }
+.app-shell.theme-dark button:focus-visible,.app-shell.theme-dark a:focus-visible,.app-shell.theme-dark input:focus-visible,.app-shell.theme-dark select:focus-visible { outline-color:#B6C8AA; }
+
+@media (prefers-color-scheme: dark) {
+  .app-shell.theme-system { color:#E8EDE5; }
+  .app-shell.theme-system .topbar { border-color:#34483B; }
+  .app-shell.theme-system .brand-name { background:none; color:#E2EBDD; -webkit-text-fill-color:#E2EBDD; }
+  .app-shell.theme-system .brand-tagline,.app-shell.theme-system .top-note { color:#A9B7A8; }
+  .app-shell.theme-system .avatar { color:#E5EDE2; background:#344B3C; }
+  .app-shell.theme-system .hero-banner { background:linear-gradient(112deg,#263D31 0%,#2B4034 52%,#304637 100%); border-color:#405744; }
+  .app-shell.theme-system .hero-copy .eyebrow,.app-shell.theme-system .hero-copy .welcome-copy,.app-shell.theme-system .scene-caption,.app-shell.theme-system .scene-caption small { color:#C0CEBB; }
+  .app-shell.theme-system .hero-copy h1,.app-shell.theme-system .hero-copy h1 em { color:#E5EBDD; }
+  .app-shell.theme-system .story-dot { color:#C1D0BD; border-color:#526B55; background:#314838; }
+  .app-shell.theme-system .story-dot:hover,.app-shell.theme-system .story-dot.active { color:#203629; background:#B6C8AA; border-color:#B6C8AA; }
+  .app-shell.theme-system .summary-card,.app-shell.theme-system .panel,.app-shell.theme-system .period-card { color:#E5EBDD; background:#263A2F; border-color:#3A5141; }
+  .app-shell.theme-system .balance-card { background:#496A50; border-color:#496A50; }
+  .app-shell.theme-system .card-label,.app-shell.theme-system .card-foot,.app-shell.theme-system .period-card p { color:#B4C2B0; }
+  .app-shell.theme-system .medium-amount,.app-shell.theme-system h2,.app-shell.theme-system .period-card strong,.app-shell.theme-system .transaction-info strong,.app-shell.theme-system .calendar-detail-heading strong,.app-shell.theme-system .budget-stats strong,.app-shell.theme-system .insights-total strong { color:#E0EBDD; }
+  .app-shell.theme-system .insight-panel { background:#304638; border-color:#405A46; }
+  .app-shell.theme-system .insight-panel .eyebrow,.app-shell.theme-system .insight-panel > p:not(.eyebrow),.app-shell.theme-system .insight-footer { color:#B7C6B3; }
+  .app-shell.theme-system .quote-card { background:#526C55; }
+  .app-shell.theme-system .transaction,.app-shell.theme-system .calendar-day-detail,.app-shell.theme-system .calendar-transaction { border-color:#3A4D40; }
+  .app-shell.theme-system .transaction-info span,.app-shell.theme-system .demo-note,.app-shell.theme-system .empty-state,.app-shell.theme-system .calendar-empty,.app-shell.theme-system .insights-footnote { color:#A8B7A5; }
+  .app-shell.theme-system .filter-chip,.app-shell.theme-system .calendar-day,.app-shell.theme-system .calendar-nav button { color:#C5D2C1; background:#304638; border-color:#455B49; }
+  .app-shell.theme-system .filter-chip.active,.app-shell.theme-system .calendar-day.selected { color:#203629; background:#B6C8AA; border-color:#B6C8AA; }
+  .app-shell.theme-system .calendar-weekdays span,.app-shell.theme-system .calendar-day-totals span,.app-shell.theme-system .budget-stats span { color:#AAB9A6; }
+  .app-shell.theme-system .calendar-day.today:not(.selected) { border-color:#C6A875; }
+  .app-shell.theme-system .expense-form { background:#293E32; border-color:#405744; }
+  .app-shell.theme-system .expense-form input,.app-shell.theme-system .expense-form select,.app-shell.theme-system .budget-input-row input,.app-shell.theme-system .month-picker input { color:#E5EBDD; background:#1F3027; border-color:#455B49; }
+  .app-shell.theme-system .budget-month,.app-shell.theme-system .period-icon { color:#D3E0CE; background:#3A5141; }
+  .app-shell.theme-system .budget-progress-track,.app-shell.theme-system .category-track { background:#405346; }
+  .app-shell.theme-system .budget-message,.app-shell.theme-system .budget-empty,.app-shell.theme-system .category-label,.app-shell.theme-system .month-picker { color:#B5C2B1; }
+  .app-shell.theme-system .settings-dialog { color:#E5EBDD; background:#263A2F; border-color:#455B49; }
+  .app-shell.theme-system .settings-dialog-heading h2,.app-shell.theme-system .setting-row strong,.app-shell.theme-system .settings-note strong { color:#E0EBDD; }
+  .app-shell.theme-system .setting-row { border-color:#405346; }
+  .app-shell.theme-system .setting-row p,.app-shell.theme-system .settings-note p { color:#B1BFAE; }
+  .app-shell.theme-system .setting-row select { color:#E5EBDD; background:#1F3027; border-color:#455B49; }
+  .app-shell.theme-system .settings-note { background:#304638; border-color:#455B49; }
+  .app-shell.theme-system .settings-close,.app-shell.theme-system .export-button,.app-shell.theme-system .import-button,.app-shell.theme-system .transaction-actions button,.app-shell.theme-system .cancel-edit-button { color:#D0DDCA; background:#304638; border-color:#455B49; }
+  .app-shell.theme-system .footer { color:#AAB9A6; }
+  .app-shell.theme-system .form-edit-heading { color:#D5E2D0; }
+  .app-shell.theme-system button:focus-visible,.app-shell.theme-system a:focus-visible,.app-shell.theme-system input:focus-visible,.app-shell.theme-system select:focus-visible { outline-color:#B6C8AA; }
+}
