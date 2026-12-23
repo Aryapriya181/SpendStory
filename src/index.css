@@ -170,7 +170,6 @@ body { background: #F5F1E6; }
 .expense-form { background: #F4F1E7; border-color: #E4E2D7; }
 .expense-form input, .expense-form select { border-color: #DEDCCF; background: #FFFCF4; }
 .footer { color: #7B8779; }
- 100% { background-position: -130% 0; } }
 .story-hero { min-height: 275px; padding-top: 31px; padding-bottom: 25px; }
 .story-hero .hero-copy { max-width: 54%; }
 .story-hero .hero-copy h1 { font-size: clamp(32px,3.5vw,44px); }
