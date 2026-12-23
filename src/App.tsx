@@ -26,6 +26,7 @@ function App() {
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("Food");
   const [filter, setFilter] = useState("All");
+  const [storyStep, setStoryStep] = useState(0);
 
   const totals = useMemo(() => {
     const income = transactions.filter((item) => item.kind === "income").reduce((sum, item) => sum + item.amount, 0);
@@ -62,19 +63,40 @@ function App() {
         <button className="avatar" aria-label="Profile">A</button>
       </header>
 
-      <section className="hero-banner">
+      <section className="hero-banner story-hero">
         <div className="hero-copy">
-          <p className="eyebrow">A CALMER WAY TO SEE YOUR MONEY</p>
-          <h1>Track. Reflect. <em>Grow.</em></h1>
-          <p className="welcome-copy">Understand your money. Find your balance.</p>
-          <button className="hero-link" onClick={() => setShowForm(true)}>Add your first expense <span>→</span></button>
+          <p className="eyebrow">A LITTLE MORE MEANING IN EVERY MONEY DECISION</p>
+          <h1 className="shimmer-title">Track. Reflect. <em>Grow.</em></h1>
+          <p className="welcome-copy">Spend with purpose. Save with possibility. Find your own balance.</p>
+          <button className="hero-link" onClick={() => setShowForm(true)}>Add an expense <span>→</span></button>
+          <div className="story-switch" aria-label="Explore the SpendStory philosophy">
+            {["Receive","Choose","Nurture"].map((step,index) => <button key={step} className={storyStep===index?"story-dot active":"story-dot"} onClick={() => setStoryStep(index)}>{step}</button>)}
+          </div>
         </div>
-        <div className="hero-art" aria-hidden="true">
-          <div className="hero-orbit orbit-one"></div><div className="hero-orbit orbit-two"></div>
-          <div className="hero-sun"></div>
-          <div className="hero-leaf leaf-left">❧</div><div className="hero-leaf leaf-right">❧</div>
-          <div className="hero-path"><span></span><span></span><span></span><span></span></div>
-          <div className="hero-note"><span className="hero-note-mark">✳</span><strong>Small steps</strong><small>add up to balance</small></div>
+        <div className="story-scene" aria-label="An illustration of money flowing into thoughtful choices, balance and future growth">
+          <div className="scene-sun"></div>
+          <div className="scene-hill hill-back"></div><div className="scene-hill hill-front"></div>
+          <svg className="story-illustration" viewBox="0 0 440 240" role="img" aria-hidden="true">
+            <path className="flow-line" d="M22 155 C90 155 105 70 178 92 S270 188 334 104 S389 76 420 64"/>
+            <path d="M30 155 C95 155 108 75 178 92" stroke="#B88B56" strokeWidth="2" strokeDasharray="3 7" fill="none"/>
+            <circle cx="30" cy="155" r="12" fill="#F8F3E5" stroke="#B88B56" strokeWidth="3"/>
+            <text x="30" y="160" textAnchor="middle" fontSize="13" fill="#315B47">₹</text>
+            <g className="balance-scale" transform="translate(178 92)">
+              <path d="M0 0V78M-34 78H34M-25 78L0 62L25 78" stroke="#315B47" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
+              <path d="M-43 17H43M-32 17L-49 54M-32 17L-15 54M32 17L15 54M32 17L49 54" stroke="#8C9D78" strokeWidth="2.5" strokeLinecap="round"/>
+              <path d="M-57 54Q-32 75-7 54M7 54Q32 75 57 54" fill="#D9E2D1" stroke="#66876C" strokeWidth="2"/>
+              <circle cx="0" cy="-2" r="7" fill="#C6A16D"/>
+            </g>
+            <path d="M334 104C324 79 336 52 359 40C375 63 365 91 334 104Z" fill="#789675"/>
+            <path d="M335 101L359 40" stroke="#EDF0E4" strokeWidth="2"/>
+            <path d="M347 110C355 82 380 72 403 82C394 106 371 119 347 110Z" fill="#A7B995"/>
+            <path d="M350 108L403 82" stroke="#EDF0E4" strokeWidth="2"/>
+            <path d="M306 134C292 116 271 113 252 127C266 147 287 151 306 134Z" fill="#B9C7A8"/>
+            <path d="M303 133L252 127" stroke="#EDF0E4" strokeWidth="2"/>
+            <path d="M385 35l4 10 10 4-10 4-4 10-4-10-10-4 10-4 4-10Z" fill="#C4A875"/>
+            <circle cx="95" cy="47" r="4" fill="#C4A875"/><circle cx="414" cy="159" r="3" fill="#8DA785"/>
+          </svg>
+          <div className="scene-caption"><span>✦</span><strong>{["Money comes in.","Give each rupee a purpose.","Make room for tomorrow."][storyStep]}</strong><small>{["Notice what you receive.","Choose what matters today.","Let small habits take root."][storyStep]}</small></div>
         </div>
       </section>
 
