@@ -2,68 +2,67 @@
 
 **Every expense has a story.**
 
-SpendStory is a thoughtful personal finance tracker focused on balanced money management. It aims to make everyday money decisions feel clearer, calmer, and more approachable.
+SpendStory is a browser-based personal finance tracker designed to make everyday money decisions clearer, calmer, and more intentional.
 
 > It's not about spending less. It's about finding your balance.
 
-## Current version
+## Features
 
-The first browser-based prototype includes:
-- A simple monthly money overview (income, spending, and available balance)
-- A recent-activity list with sample entries
-- A working add-expense form
-- Basic category filters
-- A responsive layout for desktop and mobile
+- **Money overview** — total income, total expenses, available balance, today's spending, and this month's spending.
+- **Income and expense tracking** — record an amount, category, date, and note/title.
+- **Transaction management** — edit, delete, search, and filter activity.
+- **Spending calendar** — explore recorded income and expenses day by day.
+- **Monthly insights** — see category totals and spending proportions.
+- **Monthly budgets** — set a spending limit and track progress.
+- **Savings goals** — create goals, set optional target dates, and record contributions.
+- **Monthly reflection** — review income, expenses, active days, and your most-used expense category.
+- **CSV backup and restore** — export transactions or import a SpendStory CSV backup.
+- **Personalisation** — light, dark, or system appearance; five accent colours; compact layout; and a Sunday/Monday calendar start.
 
-**Prototype note:** transactions currently live in React state and reset when the page is refreshed. Persistent storage, accounts, budgets, charts, and sync are planned for later iterations. All initial entries are illustrative sample data.
+## Try SpendStory
+
+Open the project in StackBlitz:
+
+[Launch SpendStory](https://stackblitz.com/github/Aryapriya181/SpendStory)
+
+Wait for dependencies to install, then use the preview pane. No local Node.js installation is required to work in StackBlitz.
 
 ## Tech stack
 
-- React
+- React 19
 - TypeScript
 - Vite
 - CSS
-
-The project is intentionally browser-first: you can work on it in StackBlitz without installing Node.js on your computer.
-
-## Run in StackBlitz
-
-1. Open [SpendStory on StackBlitz](https://stackblitz.com/github/Aryapriya181/SpendStory).
-2. Wait for dependencies to install.
-3. Open the preview and try adding an expense.
-4. Make changes in the editor. Commit and push your work to GitHub when ready.
+- Browser localStorage for local persistence
 
 ## Run locally (optional)
 
-If you later choose to develop locally, install a current Node.js LTS release, then run:
+If you choose to develop locally, install a current Node.js LTS release and run:
 
 ```bash
 npm install
 npm run dev
 ```
 
-To create a production build:
+Create a production build with:
 
 ```bash
 npm run build
 ```
 
-## Roadmap
+## Data and privacy
 
-- [ ] Persist transactions safely in the browser
-- [ ] Edit and delete transactions
-- [ ] Search and date-range filters
-- [ ] Monthly budgets and category breakdowns
-- [ ] Spending calendar and thoughtful insights
-- [ ] Export and backup
-- [ ] Optional account sync
-- [ ] Accessibility and automated tests
-- [ ] Progressive Web App support
+SpendStory currently stores transactions, budgets, savings goals, and preferences in the browser's localStorage. It does **not** have user accounts, a backend, or cloud synchronisation. Data is specific to the browser and device being used; clearing browser data can remove it.
 
-## Privacy
+Use **Export CSV** regularly to keep a transaction backup. CSV import accepts SpendStory's exported column format. The public repository should contain only illustrative sample data—never commit real personal financial records, passwords, or API keys.
 
-Use synthetic sample information while developing. Never commit passwords, API keys, or real personal financial records to this public repository.
+## Current limitations
+
+- Data does not automatically sync between browsers or devices.
+- Savings goal contributions are tracked as a running total; a dated contribution ledger is not available yet.
+- CSV import is designed for SpendStory CSV exports, not arbitrary bank statement formats.
+- Automated tests and a production deployment are not yet configured.
 
 ## Project status
 
-Early prototype — built iteratively as a learning and portfolio project.
+An evolving learning and portfolio project. Features are being developed iteratively, with an emphasis on practical React/TypeScript skills, clear UX, accessibility, and privacy-aware local storage.
