@@ -219,3 +219,24 @@ body { background: #F5F1E6; }
 .expense-form { scroll-margin-top: 25px; }
 @media (max-width:520px) { .period-overview { grid-template-columns: 1fr; gap: 9px; } }
 @media (prefers-reduced-motion: reduce) { .brand-name { animation: none !important; } .brand:hover .brand-mark, .hero-link:hover { transform: none; } }
+
+
+/* Monthly spending insights */
+.insights-panel { margin: 0 0 17px; padding: 22px 24px 18px; }
+.insights-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.insights-heading h2 { margin: 0; }
+.month-picker { display: flex; align-items: center; gap: 9px; color: #7B897B; font-size: 10px; }
+.month-picker input { border: 1px solid #E2E4D9; border-radius: 8px; padding: 8px 10px; color: #365441; background: #FFFCF4; font: inherit; }
+.insights-total { display: flex; align-items: baseline; justify-content: space-between; margin: 20px 0 15px; padding-bottom: 13px; border-bottom: 1px solid #EEEAE0; color: #788574; font-size: 11px; }
+.insights-total strong { color: #294A38; font-size: 21px; font-weight: 600; }
+.category-breakdown { display: grid; gap: 13px; }
+.category-label { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; font-size: 10px; }
+.category-label strong { color: #405B47; font-weight: 600; }
+.category-label span { color: #829080; }
+.category-track { height: 8px; overflow: hidden; border-radius: 20px; background: #EEF0E8; }
+.category-fill { height: 100%; min-width: 2px; border-radius: inherit; background: linear-gradient(90deg,#789675,#B6C6A5); transition: width .35s ease; }
+.category-row:nth-child(2n) .category-fill { background: linear-gradient(90deg,#B99B70,#D8C6A2); }
+.category-row:nth-child(3n) .category-fill { background: linear-gradient(90deg,#78949A,#B3C7C4); }
+.insights-empty { margin: 12px 0; color: #849084; font-size: 11px; line-height: 1.6; }
+.insights-footnote { margin: 15px 0 0; color: #A0A99D; font-size: 9px; }
+@media (max-width:520px) { .insights-heading { align-items: flex-start; flex-direction: column; } .month-picker { width: 100%; justify-content: space-between; } }
