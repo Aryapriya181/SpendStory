@@ -556,3 +556,9 @@ input, select, button { font-family: inherit; }
  .goal-form { padding:13px; }
  .goal-card-bottom { align-items:flex-start; flex-direction:column; }
 }
+
+.goal-actions { display:flex; align-items:center; gap:6px; }
+.goal-edit { border:1px solid #E5E4DA; border-radius:7px; padding:5px 8px; color:#647763; background:#FFFCF4; font:inherit; font-size:9px; cursor:pointer; }
+.goal-edit:hover,.goal-delete:hover { border-color:#A9B99E; }
+.app-shell.theme-dark .goal-edit,.app-shell.theme-dark .goal-delete { color:#D0DDCA; background:#263A2F; border-color:#455B49; }
+@media(prefers-color-scheme:dark) { .app-shell.theme-system .goal-edit,.app-shell.theme-system .goal-delete { color:#D0DDCA; background:#263A2F; border-color:#455B49; } }
