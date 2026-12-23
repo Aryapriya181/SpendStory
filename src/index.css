@@ -266,3 +266,10 @@ body { background: #F5F1E6; }
 .budget-message.nearing span, .budget-message.warning span { color: #A56D4C; }
 .budget-empty { margin: 16px 0 0; color: #849084; font-size: 11px; line-height: 1.6; }
 @media (max-width:520px) { .budget-stats { gap: 7px; } .budget-stats strong { font-size: 12px; } .budget-message { align-items: flex-start; flex-direction: column; } .budget-input-row { flex-wrap: wrap; } }
+
+
+/* Income and expense entry switch */
+.entry-kind-switch { display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 15px; border-radius: 10px; background: #EAEDE4; }
+.entry-kind { border: 0; border-radius: 7px; padding: 8px 17px; color: #718071; background: transparent; font: inherit; font-size: 11px; cursor: pointer; transition: background .2s ease,color .2s ease,box-shadow .2s ease; }
+.entry-kind.active { color: #F8F5E9; background: #315B47; box-shadow: 0 2px 7px rgba(36,74,55,.14); }
+.entry-kind.active.income-kind { background: #66866B; }
