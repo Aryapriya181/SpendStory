@@ -263,22 +263,30 @@ function App() {
         const kind = rawKind.trim().toLowerCase();
         const numericAmount = Number(rawAmount.trim().replace(/,/g, ""));
         const date = rawDate.trim();
-        if (!rawTitle.trim() || (kind !== "expense" && kind !== "income") || !rawCategory.trim() || !date || !Number.isFinite(numericAmount) || numericAmount <= 0) continue;
+        const parsedDate = /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(date + "T12:00:00") : null;
+        const validDate = parsedDate !== null && !Number.isNaN(parsedDate.getTime()) && localDateKey(parsedDate) === date;
+        if (!rawTitle.trim() || (kind !== "expense" && kind !== "income") || !rawCategory.trim() || !validDate || !Number.isFinite(numericAmount) || numericAmount <= 0) continue;
         imported.push({
-          id: Date.now() + imported.length,
+          id: 0,
           title: rawTitle.trim(),
-          kind,
+          kind: kind as Transaction["kind"],
           category: rawCategory.trim(),
           date,
           amount: numericAmount
         });
       }
       if (imported.length === 0) {
-        setImportMessage("No valid transactions were found in that CSV.");
+        setImportMessage("No valid transactions were found in that CSV. Check that dates use YYYY-MM-DD and amounts are positive.");
         return;
       }
-      const existingKeys = new Set(transactions.map((item) => [item.title, item.kind, item.category, item.date, item.amount].join("|")));
-      const unique = imported.filter((item) => !existingKeys.has([item.title, item.kind, item.category, item.date, item.amount].join("|")));
+      const transactionKey = (item: Transaction) => JSON.stringify([item.title, item.kind, item.category, item.date, item.amount]);
+      const seenKeys = new Set(transactions.map(transactionKey));
+      const unique = imported.filter((item) => {
+        const key = transactionKey(item);
+        if (seenKeys.has(key)) return false;
+        seenKeys.add(key);
+        return true;
+      });
       const duplicates = imported.length - unique.length;
       if (unique.length === 0) {
         setImportMessage("Those transactions are already in SpendStory. No duplicates were added.");
@@ -287,8 +295,11 @@ function App() {
       const confirmed = window.confirm("Import " + unique.length + " transaction(s)? " + duplicates + " duplicate(s) will be skipped. Your existing transactions will be kept.");
       if (!confirmed) return;
       setTransactions((current) => {
-        const currentKeys = new Set(current.map((item) => [item.title, item.kind, item.category, item.date, item.amount].join("|")));
-        const additions = unique.filter((item) => !currentKeys.has([item.title, item.kind, item.category, item.date, item.amount].join("|")));
+        const currentKeys = new Set(current.map(transactionKey));
+        const nextId = current.reduce((maximum, item) => Math.max(maximum, item.id), 0) + 1;
+        const additions = unique
+          .filter((item) => !currentKeys.has(transactionKey(item)))
+          .map((item, index) => ({ ...item, id: nextId + index }));
         return [...additions, ...current];
       });
       setImportMessage("Imported " + unique.length + " transaction(s). Existing records were kept; duplicates were skipped.");
