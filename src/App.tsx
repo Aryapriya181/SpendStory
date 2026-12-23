@@ -71,12 +71,20 @@ function App() {
   }, [transactions]);
   const [showForm, setShowForm] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [themeMode, setThemeMode] = useState<"light" | "dark" | "system">(() => {
+    const saved = localStorage.getItem("spendstory-theme-mode");
+    return saved === "dark" || saved === "system" ? saved : "light";
+  });
   const [compactMode, setCompactMode] = useState(() => localStorage.getItem("spendstory-compact-mode") === "true");
   const [weekStartsOn, setWeekStartsOn] = useState<"sunday" | "monday">(() => localStorage.getItem("spendstory-week-start") === "monday" ? "monday" : "sunday");
 
   useEffect(() => {
     localStorage.setItem("spendstory-compact-mode", String(compactMode));
   }, [compactMode]);
+
+  useEffect(() => {
+    localStorage.setItem("spendstory-theme-mode", themeMode);
+  }, [themeMode]);
 
   useEffect(() => {
     localStorage.setItem("spendstory-week-start", weekStartsOn);
@@ -310,7 +318,7 @@ function App() {
   }
 
   return (
-    <main className={"app-shell" + (compactMode ? " compact-mode" : "")}>
+    <main className={"app-shell" + (compactMode ? " compact-mode" : "") + " theme-" + themeMode}>
       <header className="topbar">
         <a className="brand" href="#" aria-label="SpendStory home">
           <img className="brand-mark" src="/spendstory-mark.svg" alt="" />
@@ -543,6 +551,7 @@ function App() {
         <div className="settings-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSettingsOpen(false); }}>
           <section className="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settings-title">
             <div className="settings-dialog-heading"><div><p className="eyebrow">MAKE IT YOURS</p><h2 id="settings-title">Settings</h2></div><button type="button" className="settings-close" aria-label="Close settings" onClick={() => setSettingsOpen(false)}>×</button></div>
+            <div className="setting-row"><div><strong>Appearance</strong><p>Choose the look that feels comfortable. System follows your device setting.</p></div><select value={themeMode} onChange={(event) => setThemeMode(event.target.value as "light" | "dark" | "system")}><option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option></select></div>
             <div className="setting-row"><div><strong>Compact dashboard</strong><p>Use a little less space between sections.</p></div><label className="setting-toggle"><input type="checkbox" checked={compactMode} onChange={(event) => setCompactMode(event.target.checked)} /><span /></label></div>
             <div className="setting-row"><div><strong>Calendar week starts</strong><p>Choose the first day shown in your calendar.</p></div><select value={weekStartsOn} onChange={(event) => setWeekStartsOn(event.target.value as "sunday" | "monday")}><option value="sunday">Sunday</option><option value="monday">Monday</option></select></div>
             <div className="settings-note"><strong>Your data stays on this browser.</strong><p>SpendStory currently saves transactions and preferences in this browser only. Use Export CSV to keep a backup before clearing browser data. There is no account sync yet.</p></div>
