@@ -55,8 +55,8 @@ function App() {
     <main className="app-shell">
       <header className="topbar">
         <a className="brand" href="#" aria-label="SpendStory home">
-          <span className="brand-mark">s</span>
-          <span>spend<span className="brand-light">story</span></span>
+          <img className="brand-mark" src="/spendstory-mark.svg" alt="" />
+          <span className="brand-lockup"><span className="brand-name">SpendStory</span><span className="brand-tagline">Every expense has a story.</span></span>
         </a>
         <span className="top-note"><span className="status-dot" /> Your money, in perspective</span>
         <button className="avatar" aria-label="Profile">A</button>
@@ -66,7 +66,7 @@ function App() {
         <div>
           <p className="eyebrow">YOUR MONEY, YOUR STORY</p>
           <h1>A little more clarity.<br /><em>A lot more balance.</em></h1>
-          <p className="welcome-copy">See where your money goes, one thoughtful step at a time.</p>
+          <p className="welcome-copy">Understand your money. Find your balance.</p>
         </div>
         <div className="month-pill"><span>◷</span> December 2026</div>
       </section>
