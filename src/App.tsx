@@ -93,7 +93,7 @@ function App() {
       <section className="hero-banner story-hero">
         <div className="hero-copy">
           <p className="eyebrow">A LITTLE MORE MEANING IN EVERY MONEY DECISION</p>
-          <h1 className="shimmer-title">Track. Reflect. <em>Grow.</em></h1>
+          <h1 className="shimmer-title">Track. Reflect. <em className="grow-word">Grow.</em></h1>
           <p className="welcome-copy">Spend with purpose. Save with possibility. Find your own balance.</p>
           <button className="hero-link" onClick={() => setShowForm(true)}>Add an expense <span>→</span></button>
           <div className="story-switch" aria-label="Explore the SpendStory philosophy">
