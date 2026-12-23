@@ -316,3 +316,14 @@ body { background: #F5F1E6; }
 .transaction-actions button:last-child { color:#A56D4C; }
 .cancel-edit-button { margin:10px 0 0 8px; padding:9px 13px; font-size:10px; }
 @media(max-width:520px) { .transaction { gap:8px; } .transaction-info { min-width:0; } .transaction-trailing strong { font-size:11px; } .transaction-actions button { padding:4px 6px; } }
+
+
+/* CSV export action */
+.activity-header-actions { display:flex; align-items:center; gap:8px; }
+.export-button { border:1px solid #DCE4D8; border-radius:7px; padding:9px 11px; color:#45664A; background:#F7F7EF; font:inherit; font-size:10px; font-weight:600; cursor:pointer; transition:background .2s,border-color .2s; }
+.export-button:hover:not(:disabled) { border-color:#A9B99E; background:#EDF1E9; }
+.export-button:disabled { opacity:.45; cursor:not-allowed; }
+@media(max-width:520px) {
+  .activity-header-actions { flex-wrap:wrap; justify-content:flex-end; }
+  .export-button { padding:8px 9px; font-size:9px; }
+}
